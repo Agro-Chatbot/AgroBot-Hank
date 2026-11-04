@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-007 — Mapeo de meses a estaciones del año (hemisferio sur)
+# HANK-ADR-007 — Mapeo de meses a estaciones del año (hemisferio sur)
 
 ## Estado
 
@@ -17,7 +17,7 @@ type: decision
 
 ## Contexto
 
-TECH-050 requiere una columna derivada `Estacion` para agrupar datos por período estacional
+HANK-TECH-050 requiere una columna derivada `Estacion` para agrupar datos por período estacional
 y responder preguntas del tipo "¿cómo varía la tasa según la estación?". El dataset es de
 la provincia de Buenos Aires (hemisferio sur), por lo que las estaciones están desfasadas
 6 meses respecto al hemisferio norte.
@@ -60,13 +60,13 @@ Orden canónico en gráficos: Primavera → Verano → Otoño → Invierno (cicl
 - Positivas: una línea de mapeo con `pd.cut` o `map`; columna `Estacion` con 4 valores fijos
   ("Verano", "Otoño", "Invierno", "Primavera") usable como `x`/`category` en cualquier tool.
 - Deuda / costo asumido: el corte dic–feb parte el verano entre dos años calendario, lo que
-  interactúa con la decisión de campaña como año calendario (ADR-006). Para enero/febrero de
+  interactúa con la decisión de campaña como año calendario (HANK-ADR-006). Para enero/febrero de
   un año X, el verano corresponde a la campaña X, aunque biológicamente es el pico del ciclo
   que comenzó en primavera del año X-1. Se acepta como limitación del MVP.
-- Habilita: TECH-050 puede exponer la columna `Estacion` directamente como dimensión de
+- Habilita: HANK-TECH-050 puede exponer la columna `Estacion` directamente como dimensión de
   agrupación en las tools existentes.
 
 ## Relacionadas
 
-- ADR-006 (definición de campaña, complementaria)
-- TECH-050 (binning temporal, origen de esta decisión)
+- HANK-ADR-006 (definición de campaña, complementaria)
+- HANK-TECH-050 (binning temporal, origen de esta decisión)

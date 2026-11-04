@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-035 — Buckets de dominio sobre `Recurso`: mapeo en el prompt, no columna derivada
+# HANK-ADR-035 — Buckets de dominio sobre `Recurso`: mapeo en el prompt, no columna derivada
 
 ## Estado
 
@@ -18,21 +18,21 @@ type: decision
 ## Contexto
 
 El usuario nombra categorías agregadas ("pasturas implantadas", "verdeos") que no son valores del
-CSV: `Recurso` tiene 16 valores concretos. ADR-008 fijó que el binning se hace por columnas
+CSV: `Recurso` tiene 16 valores concretos. HANK-ADR-008 fijó que el binning se hace por columnas
 derivadas en `data.py`.
 
 ## Opciones consideradas
 
 ### Opción A — Columna derivada `GrupoRecurso` en `enrich_temporal`
 
-- Pros: consistente con ADR-008.
+- Pros: consistente con HANK-ADR-008.
 - Contras: congela la taxonomía dentro de los datos, obliga a recargar para cambiarla y asume que
   los buckets son una partición.
 
-### Opción B — Mapeo en el system prompt + `filters` multivalor (ADR-034)
+### Opción B — Mapeo en el system prompt + `filters` multivalor (HANK-ADR-034)
 
 - Pros: el agente arma la lista de valores reales; la taxonomía es versionable y discutible.
-- Contras: desvío de ADR-008; el prompt crece.
+- Contras: desvío de HANK-ADR-008; el prompt crece.
 
 ### Opción C — Tool de lookup de taxonomía
 
@@ -41,7 +41,7 @@ derivadas en `data.py`.
 
 ## Decisión
 
-Opción B, con desvío explícito de ADR-008: los buckets de `Recurso` no son binning de una variable
+Opción B, con desvío explícito de HANK-ADR-008: los buckets de `Recurso` no son binning de una variable
 continua sino **vocabulario de dominio**, discutible y potencialmente no ortogonal; vive en
 `prompt/recursos.py`. Taxonomía acordada con el usuario: `pasturas implantadas` = los 5 `Pastura *`
 (consociada, de festuca, de agropiro, de agropiro y festuca, base alfalfa); `verdeos` = los 7
@@ -56,4 +56,4 @@ continua sino **vocabulario de dominio**, discutible y potencialmente no ortogon
 
 ## Relacionadas
 
-- Desvío justificado de ADR-008; usa ADR-034. Relacionada con TECH-123.
+- Desvío justificado de HANK-ADR-008; usa HANK-ADR-034. Relacionada con HANK-TECH-123.

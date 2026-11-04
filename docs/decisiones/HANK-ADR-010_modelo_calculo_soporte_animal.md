@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-010 — Modelo de cálculo de soporte animal y demanda forrajera
+# HANK-ADR-010 — Modelo de cálculo de soporte animal y demanda forrajera
 
 ## Estado
 
@@ -17,7 +17,7 @@ type: decision
 
 ## Contexto
 
-TECH-052 requiere estimar cuántos animales puede sostener un conjunto de lotes en un período,
+HANK-TECH-052 requiere estimar cuántos animales puede sostener un conjunto de lotes en un período,
 y la superficie necesaria para alimentar N animales. El CSV no tiene datos de stock animal:
 solo `Kg MS ha/día` (tasa de crecimiento de materia seca) y `Superficie ha`.
 
@@ -80,11 +80,11 @@ informarlo cuando el usuario pregunta "¿cuántos animales?" sin especificar la 
   para el consumo animal (no descuenta pérdidas por pisoteo, calidad nutritiva, etc.);
   es una estimación de capacidad potencial máxima, no una recomendación precisa. El system
   prompt debe aclararlo.
-- Habilita: TECH-052 puede implementarse como una tool nueva `soporte_animal` que recibe
+- Habilita: HANK-TECH-052 puede implementarse como una tool nueva `soporte_animal` que recibe
   parámetros de filtro (lotes, fechas) y ración, calcula EV y EV/ha, y los devuelve con
   un gráfico de barras por lote o período.
 
 ## Relacionadas
 
-- ADR-009 (filtros, necesarios para acotar por lote/período en el cálculo)
-- TECH-052 (origen de esta decisión)
+- HANK-ADR-009 (filtros, necesarios para acotar por lote/período en el cálculo)
+- HANK-TECH-052 (origen de esta decisión)

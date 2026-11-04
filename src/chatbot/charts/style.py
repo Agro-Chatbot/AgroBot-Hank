@@ -19,7 +19,7 @@ def _titulo(agg, y, x):
     return f"{label} de {variable} por {x}"
 
 
-# Paleta de gráficos accesible (ADR-022; tokens del estilo "minimalista" tomados
+# Paleta de gráficos accesible (HANK-ADR-022; tokens del estilo "minimalista" tomados
 # tal cual del Anexo de docs/diseno/consolidado.md). Reemplaza el ciclo `tab10`
 # default de matplotlib, que incluye 4 colores por debajo de 3:1 contra fondo
 # blanco (naranja, rosa, oliva, cian; ver docs/diseno/00-estado-actual.md).

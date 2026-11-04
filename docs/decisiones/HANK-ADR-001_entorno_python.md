@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-001 — Entorno Python del proyecto
+# HANK-ADR-001 — Entorno Python del proyecto
 
 ## Estado
 
@@ -57,4 +57,4 @@ proyectos.
 
 ## Relacionadas
 
-- Relacionada con: TECH-002 (decidir y consolidar el entorno Python).
+- Relacionada con: HANK-TECH-002 (decidir y consolidar el entorno Python).

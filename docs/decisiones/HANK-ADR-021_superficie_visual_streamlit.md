@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-021 — Superficie de personalización visual permitida en la UI Streamlit
+# HANK-ADR-021 — Superficie de personalización visual permitida en la UI Streamlit
 
 ## Estado
 
@@ -17,7 +17,7 @@ type: decision
 
 ## Contexto
 
-La UI del chatbot es Streamlit puro (ADR-003): `app.py` usa el tema por defecto, no hay
+La UI del chatbot es Streamlit puro (HANK-ADR-003): `app.py` usa el tema por defecto, no hay
 `.streamlit/config.toml` ni CSS propio, y los gráficos de `src/chatbot/charts.py` salen con la
 paleta y tipografía default de matplotlib. Se quiere mejorar visualmente la app comparándola
 contra los 7 estilos y los 7 tipos de página del catálogo de Sue
@@ -25,10 +25,10 @@ contra los 7 estilos y los 7 tipos de página del catálogo de Sue
 contrato son 56 variables CSS por estilo (`knowledge/estilos/README.md`). Streamlit no expone
 esas 56 variables: su tema nativo cubre ~5 claves (`primaryColor`, `backgroundColor`,
 `secondaryBackgroundColor`, `textColor`, `font`), y todo lo demás requiere inyectar CSS sobre
-selectores internos del framework. ADR-003 ya advierte que "una UI con diseño específico de
+selectores internos del framework. HANK-ADR-003 ya advierte que "una UI con diseño específico de
 marca" implicaría reemplazar Streamlit.
 
-Antes de escribir los tickets de comparación (TECH-097..TECH-107) hay que fijar qué pueden
+Antes de escribir los tickets de comparación (HANK-TECH-097..HANK-TECH-107) hay que fijar qué pueden
 recomendar los informes, para que las recomendaciones sean aplicables y comparables entre sí.
 
 ## Opciones consideradas
@@ -55,7 +55,7 @@ recomendar los informes, para que las recomendaciones sean aplicables y comparab
 ### Opción C — Migrar la UI a un starter de Sue (`app-interactiva`, React + Vite)
 
 - Pros: control total del diseño; los 56 tokens aplican tal cual.
-- Contras: reescritura completa de la capa UI (ADR-003: "la migración no es incremental"),
+- Contras: reescritura completa de la capa UI (HANK-ADR-003: "la migración no es incremental"),
   segundo lenguaje, build de Node, y un backend HTTP nuevo para `answer()`. Fuera del alcance
   del MVP y del TP.
 
@@ -95,5 +95,5 @@ tocar `src/chatbot/agent.py`, `llm.py`, `data.py`; romper `.venv/bin/pytest -q`.
 
 ## Relacionadas
 
-- Relacionada con: ADR-003 (Streamlit como UI), TECH-097..TECH-107 (comparaciones y
-  consolidado), ADR-003/ADR-004 de Sue (`sue_generadora_de_paginas_web/02-System/decisions/`).
+- Relacionada con: HANK-ADR-003 (Streamlit como UI), HANK-TECH-097..HANK-TECH-107 (comparaciones y
+  consolidado), HANK-ADR-003/HANK-ADR-004 de Sue (`sue_generadora_de_paginas_web/02-System/decisions/`).

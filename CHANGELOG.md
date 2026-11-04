@@ -14,7 +14,12 @@ tooling local de sanity (`.claude/`, `.locks/`, `SANITY.md`, `history/`, `monito
 
 ## [Sin publicar]
 
+### Added
+- Segundo dataset opcional de precipitaciones (`PRECIP_CSV_PATH`): el chatbot puede cruzar lluvia con tasas de crecimiento; el CSV real no se publica y, si falta, el chatbot usa solo tasas. Tests `test_agent_dataset.py`, `test_data_precipitaciones.py`, `test_registry_dataset.py`.
+
 ### Changed
+- Sync con el toolkit al 2026-11-03: prompt, tools de graficado, UI, docs y golden set de preguntas modelo actualizados.
+- Las ADR de `docs/decisiones/` pasan a nombrarse `HANK-ADR-NNN_*` (antes `ADR-NNN_*`).
 - Conexión a `LichiReinoso/AgroBot-Hank` con credencial propia vía `/github-setup` (token en `.env` 600, helper local, `.env.example` con `GITHUB_TOKEN=`); `.gitignore` excluye `history/`, `.locks/`, `*.egg-info/` y backups del toolkit.
 - Python fijado en 3.11 (ADR-001): `requires-python` pasa a `>=3.11` y el proyecto usa un
   `.venv` local (ignorado por git); el sanity-auditor corre los tests con

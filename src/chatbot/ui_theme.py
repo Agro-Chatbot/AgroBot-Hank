@@ -2,7 +2,7 @@
 
 Declara las 56 custom properties del contrato como un único bloque ``:root``, con los
 valores del estilo `minimalista` (ver `## Anexo: config.toml y bloque CSS propuestos` de
-`docs/diseno/consolidado.md` y ADR-022). `app.py` inyecta ``THEME_CSS`` una sola vez, vía
+`docs/diseno/consolidado.md` y HANK-ADR-022). `app.py` inyecta ``THEME_CSS`` una sola vez, vía
 `st.markdown(..., unsafe_allow_html=True)`, inmediatamente después de `st.set_page_config`.
 
 Este módulo solo declara las variables. Las reglas CSS que las consumen sobre selectores
@@ -72,7 +72,7 @@ THEME_CSS = """
   --transition-fast: 150ms ease;
 }
 
-/* Anillo de foco visible del input del chat (TECH-111). El data-testid
+/* Anillo de foco visible del input del chat (HANK-TECH-111). El data-testid
    "stChatInputTextArea" está verificado para Streamlit 1.63.0 (ver
    docs/diseno/00-estado-actual.md) y puede cambiar entre versiones. */
 [data-testid="stChatInputTextArea"]:focus-visible {
@@ -81,14 +81,14 @@ THEME_CSS = """
   transition: outline-color var(--transition-fast);
 }
 
-/* Separación vertical entre turnos del historial de chat (TECH-112), para diferenciarlos
+/* Separación vertical entre turnos del historial de chat (HANK-TECH-112), para diferenciarlos
    sin depender solo del avatar default de `st.chat_message`. El data-testid
    "stChatMessage" está verificado para Streamlit 1.63.0 y puede cambiar entre versiones. */
 [data-testid="stChatMessage"] {
   margin-bottom: var(--space-3);
 }
 
-/* Contraste AA de st.warning / st.error (TECH-113). El contenedor de alerta expone
+/* Contraste AA de st.warning / st.error (HANK-TECH-113). El contenedor de alerta expone
    data-testid="stAlertContainer" (con role="alert") y, como hijo, un data-testid
    "stAlertContent${Kind}" (ej. "stAlertContentWarning", "stAlertContentError") construido
    en runtime a partir del tipo de alerta — no aparece literal en el bundle JS minificado.
@@ -110,8 +110,8 @@ THEME_CSS = """
   color: var(--color-error);
 }
 
-/* Tipografía monoespaciada acotada al caption del dataset (TECH-116), p.ej. "archivo —
-   N filas, M columnas". No se extiende al cuerpo del chat ni a la explicación (ADR-021/022).
+/* Tipografía monoespaciada acotada al caption del dataset (HANK-TECH-116), p.ej. "archivo —
+   N filas, M columnas". No se extiende al cuerpo del chat ni a la explicación (HANK-ADR-021/022).
    El data-testid "stCaptionContainer" está verificado para Streamlit 1.63.0 y puede cambiar
    entre versiones. */
 [data-testid="stCaptionContainer"] {

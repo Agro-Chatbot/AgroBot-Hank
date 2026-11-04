@@ -57,11 +57,11 @@ de caso de uso. La leyenda indica si la pregunta es respondible con las tools ac
 Hoy son respondibles las preguntas marcadas ✅ (14 de 20): las de una sola dimensión
 (1–5, 20) más las que habilitaron las capacidades ya implementadas:
 
-- **TECH-050** — Binning temporal por campaña/estación (`Anio`, `Estacion`): habilita B (6–9),
+- **HANK-TECH-050** — Binning temporal por campaña/estación (`Anio`, `Estacion`): habilita B (6–9),
   parte de C (11, 12) y F (19).
-- **TECH-051** — Filtros de fecha y categoría (`filter_col`/`filter_val`/`date_from`/`date_to`
+- **HANK-TECH-051** — Filtros de fecha y categoría (`filter_col`/`filter_val`/`date_from`/`date_to`
   en todas las tools): habilita comparaciones acotadas a períodos.
-- **TECH-052** — Tool `soporte_animal` (carga animal / EV soportados): habilita D (14, 15) y
+- **HANK-TECH-052** — Tool `soporte_animal` (carga animal / EV soportados): habilita D (14, 15) y
   la producción de MS de E (17).
 
 Las 6 preguntas que siguen marcadas ⏳ dependen de capacidades aún no implementadas:

@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-006 — Definición de "campaña forrajera" como año calendario (ene–dic)
+# HANK-ADR-006 — Definición de "campaña forrajera" como año calendario (ene–dic)
 
 ## Estado
 
@@ -17,7 +17,7 @@ type: decision
 
 ## Contexto
 
-TECH-050 requiere binning de fechas en una dimensión "campaña" para comparar rendimiento entre
+HANK-TECH-050 requiere binning de fechas en una dimensión "campaña" para comparar rendimiento entre
 años. En el dominio forrajero/ganadero argentino existen dos convenciones posibles:
 
 1. **Año calendario** (ene–dic): "campaña 2023" abarca el 1/1/2023 al 31/12/2023.
@@ -61,9 +61,9 @@ columna `Campaña_ciclo` (format `YYYY/YY+1`) sin romper la existente.
   gráficos.
 - Deuda / costo asumido: la comparación de campañas parte el pico productivo (dic–feb) entre
   dos años. Para análisis técnicos rigurosos, esto puede distorsionar. Se acepta para MVP.
-- Habilita: TECH-050 puede implementarse con una línea de código en `data.py`.
+- Habilita: HANK-TECH-050 puede implementarse con una línea de código en `data.py`.
 
 ## Relacionadas
 
-- TECH-050 (binning temporal, origen de esta decisión)
-- ADR-007 (mapeo de estaciones, complementaria)
+- HANK-TECH-050 (binning temporal, origen de esta decisión)
+- HANK-ADR-007 (mapeo de estaciones, complementaria)

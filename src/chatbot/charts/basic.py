@@ -27,13 +27,13 @@ def _universo_categorias(df, col, filter_col, filter_val, filters):
     los que targetean a `col` mismo (ej. comparar explícitamente Lote 1 vs Lote 2): así el
     universo respeta un filtro/comparación explícito del usuario sobre la misma columna
     usada como `x`/`category` en vez de reintroducir categorías que el usuario excluyó a
-    propósito (TECH-153). Deliberadamente NO aplica `date_from`/`date_to`: así una
+    propósito (HANK-TECH-153). Deliberadamente NO aplica `date_from`/`date_to`: así una
     categoría que el rango de fechas deja sin filas sigue apareciendo en el summary con
     `n=0` en vez de desaparecer sin aviso.
 
     Si `col` es la columna de fecha misma ("Fecha"), no se calcula universo: agrupar por
     fecha cruda no es categórico, y aplicar este backfill bypasearía el propio filtro de
-    fecha para su columna (TECH-153).
+    fecha para su columna (HANK-TECH-153).
 
     Si algún filtro categórico es inválido, devuelve `None` y deja que `_apply_filters`
     levante el `ChartError` correspondiente más adelante en el flujo normal.
@@ -71,7 +71,7 @@ def _grouped_values_and_summary(grouped):
 
 def _add_reference_line(ax, valores, reference_line):
     """Dibuja una línea de referencia horizontal sobre `ax` y devuelve el texto de summary
-    correspondiente, o `""` si `reference_line` es `None` (TECH-119). Por ahora solo soporta
+    correspondiente, o `""` si `reference_line` es `None` (HANK-TECH-119). Por ahora solo soporta
     `reference_line='mean'`: promedio del subconjunto ya graficado (post top_n si aplica)."""
     if reference_line is None:
         return ""
@@ -94,7 +94,7 @@ def _add_reference_line(ax, valores, reference_line):
 
 def _validar_group_by(x, group_by, top_n, reference_line=None):
     """Validaciones compartidas por `bar_chart`/`line_chart` cuando se pasa `group_by`
-    (TECH-122/ADR-036): no puede coincidir con `x`, y no se combina con `top_n`/
+    (HANK-TECH-122/HANK-ADR-036): no puede coincidir con `x`, y no se combina con `top_n`/
     `reference_line` (operan sobre una única serie, no sobre N series agrupadas)."""
     if group_by == x:
         raise ChartError(
@@ -236,7 +236,7 @@ def pie_chart(df, category, value=None, agg="sum", filter_col=None, filter_val=N
 
 # --- Definiciones de tools para el SDK de Anthropic ---
 
-# Parámetros de ranking top/bottom-N (TECH-119), compartidos por bar_chart/line_chart/pie_chart.
+# Parámetros de ranking top/bottom-N (HANK-TECH-119), compartidos por bar_chart/line_chart/pie_chart.
 _TOP_N_PROPERTIES = {
     "top_n": {
         "type": "integer",
@@ -258,7 +258,7 @@ _TOP_N_PROPERTIES = {
     },
 }
 
-# Comparación de dos o más series en una sola tool call (TECH-122/ADR-036), compartido por
+# Comparación de dos o más series en una sola tool call (HANK-TECH-122/HANK-ADR-036), compartido por
 # bar_chart/line_chart.
 _GROUP_BY_PROPERTY = {
     "group_by": {
@@ -270,7 +270,7 @@ _GROUP_BY_PROPERTY = {
             "por cada valor de group_by. También sirve para comparación estacional: "
             "x='Estacion', group_by='Anio' responde 'este verano vs. el verano del año "
             "pasado'. El summary lista, por serie, cada categoría de x con su valor y su "
-            "'n' (TECH-153). No combinable con 'top_n'/'order'/'reference_line' (usar uno u "
+            "'n' (HANK-TECH-153). No combinable con 'top_n'/'order'/'reference_line' (usar uno u "
             "otro). No soporta comparar dos ventanas de fecha arbitrarias y discontinuas "
             "(ej. dos rangos de fechas puntuales que no correspondan a valores de una misma "
             "columna categórica como Anio/Estacion): ese caso no está soportado, hay que "

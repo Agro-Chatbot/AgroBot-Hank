@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-036 — Comparación de dos series: `group_by` en una tool call, no dos tool calls
+# HANK-ADR-036 — Comparación de dos series: `group_by` en una tool call, no dos tool calls
 
 ## Estado
 
@@ -18,7 +18,7 @@ type: decision
 ## Contexto
 
 11 preguntas de la auditoría piden comparar dos series (campañas, períodos, recursos). `answer()`
-ejecuta una tool call válida por consulta, y TECH-057 fuerza `disable_parallel_tool_use` justamente
+ejecuta una tool call válida por consulta, y HANK-TECH-057 fuerza `disable_parallel_tool_use` justamente
 para que el loop no se rompa cuando el modelo emite dos bloques `tool_use`.
 
 ## Opciones consideradas
@@ -26,7 +26,7 @@ para que el loop no se rompa cuando el modelo emite dos bloques `tool_use`.
 ### Opción A — Dos tool calls secuenciales combinadas en un gráfico
 
 - Pros: expresa cualquier par de consultas.
-- Contras: cambia el loop de `answer()`, duplica llamadas y reabre el riesgo que TECH-057 cierra.
+- Contras: cambia el loop de `answer()`, duplica llamadas y reabre el riesgo que HANK-TECH-057 cierra.
 
 ### Opción B — Tools de comparación dedicadas (`bar_chart_comparado`)
 
@@ -42,15 +42,15 @@ para que el loop no se rompa cuando el modelo emite dos bloques `tool_use`.
 ## Decisión
 
 Opción C. El límite de los rangos discontinuos queda declarado por las reglas de transparencia
-(TECH-149), no resuelto en silencio.
+(HANK-TECH-149), no resuelto en silencio.
 
 ## Consecuencias
 
 - Positivas: cubre también la anomalía estacional de forma visual (la base estacional se ve como
   serie), por lo que no hace falta una métrica de anomalía con umbral — que además quedó no
-  determinable por ADR-033.
+  determinable por HANK-ADR-033.
 - Deuda / costo asumido: comparaciones de dos ventanas temporales discontinuas siguen sin soporte.
 
 ## Relacionadas
 
-- Relacionada con TECH-122, TECH-157, TECH-057 (deslinde); usa ADR-034.
+- Relacionada con HANK-TECH-122, HANK-TECH-157, HANK-TECH-057 (deslinde); usa HANK-ADR-034.

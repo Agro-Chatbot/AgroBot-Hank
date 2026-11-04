@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-003 — Streamlit como interfaz de usuario del chatbot
+# HANK-ADR-003 — Streamlit como interfaz de usuario del chatbot
 
 ## Estado
 
@@ -131,5 +131,5 @@ flexibilidad de UI es la prioridad explícita del MVP.
 
 ## Relacionadas
 
-- Relacionada con: TECH-016 (formalización de esta ADR).
+- Relacionada con: HANK-TECH-016 (formalización de esta ADR).
 - Referencia de implementación: `app.py`.

@@ -1,5 +1,5 @@
 """Transparencia sobre los límites de las tools en la explicación: nunca presentar un
-resultado parcial o sustituto como si respondiera lo pedido tal como se hizo (TECH-149).
+resultado parcial o sustituto como si respondiera lo pedido tal como se hizo (HANK-TECH-149).
 """
 
 SECCION = (

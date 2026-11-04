@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-008 — Diseño de binning temporal: columnas derivadas vs parámetro de granularidad
+# HANK-ADR-008 — Diseño de binning temporal: columnas derivadas vs parámetro de granularidad
 
 ## Estado
 
@@ -17,7 +17,7 @@ type: decision
 
 ## Contexto
 
-TECH-050 necesita exponer dimensiones temporales derivadas (año/campaña/estación) a las tools
+HANK-TECH-050 necesita exponer dimensiones temporales derivadas (año/campaña/estación) a las tools
 de graficado. Hay dos enfoques de diseño principales.
 
 El diseño actual de `charts.py` acepta cualquier columna del DataFrame como `x` o `category`.
@@ -69,12 +69,12 @@ de primera clase en el DataFrame, visibles en `schema_summary`, y usables en cua
   `schema_summary` sin instrucción adicional.
 - Deuda / costo asumido: columnas siempre presentes aunque no se usen; el `schema_summary`
   las listará como categóricas con sus valores frecuentes (correcto).
-- Habilita: TECH-051 puede pre-filtrar antes de llamar a las tools usando estas mismas
+- Habilita: HANK-TECH-051 puede pre-filtrar antes de llamar a las tools usando estas mismas
   columnas como criterio de filtro (además de `Fecha`).
 
 ## Relacionadas
 
-- ADR-006 (campaña = año calendario)
-- ADR-007 (estaciones hemisferio sur)
-- ADR-009 (interfaz de filtros, complementaria)
-- TECH-050 (origen de esta decisión)
+- HANK-ADR-006 (campaña = año calendario)
+- HANK-ADR-007 (estaciones hemisferio sur)
+- HANK-ADR-009 (interfaz de filtros, complementaria)
+- HANK-TECH-050 (origen de esta decisión)

@@ -1,7 +1,7 @@
-<!-- Regenerado manualmente a partir del código el 2026-10-01 (no hay run-docs.sh en este proyecto) -->
+<!-- Generado por run-docs.sh el 2026-09-08 04:24 -->
 # API de src/chatbot y app.py
 
-Documentación de la superficie pública de `src/chatbot/` (módulos `config`, `llm`, `data`, `charts/`, `prompt/`, `ui_theme`, `agent`) y del entrypoint `app.py` (en la raíz del proyecto). Cada sección corresponde a un módulo o paquete del código fuente. Las funciones con prefijo `_` son internas; solo se listan las que ayudan a entender el flujo.
+Documentación de la superficie pública de los módulos de `src/chatbot/` y del entrypoint `app.py`. Cada sección corresponde a un archivo del código fuente.
 
 ## config
 
@@ -11,17 +11,17 @@ Módulo de configuración: carga variables de entorno desde el `.env` en la raí
 
 | Constante | Tipo | Descripción |
 |---|---|---|
-| `PROJECT_ROOT` | `pathlib.Path` | Raíz del proyecto (dos niveles por encima de `src/chatbot/`). Base para resolver el `.env`, el CSV y el directorio de salida. |
-| `ANTHROPIC_API_KEY` | `str` | Leída de la variable de entorno `ANTHROPIC_API_KEY`. Cadena vacía si no está definida. |
-| `LLM_MODEL` | `str` | Modelo de Claude; leído de `LLM_MODEL`. Por defecto `"claude-sonnet-4-6"`. |
-| `CSV_PATH` | `pathlib.Path` | Ruta al dataset, leída de `CSV_PATH` (default `"data/sample.csv"`). Si es relativa, se resuelve contra `PROJECT_ROOT`. |
-| `OUTPUT_DIR` | `pathlib.Path` | Directorio de salida de gráficos (`PROJECT_ROOT / "output"`). |
+| `PROJECT_ROOT` | `pathlib.Path` | Raíz del proyecto, resuelta como dos niveles por encima de `src/chatbot/`. Base para resolver el `.env`, el CSV y el directorio de salida. |
+| `ANTHROPIC_API_KEY` | `str` | Clave de API de Anthropic leída de la variable de entorno `ANTHROPIC_API_KEY`. Cadena vacía si no está definida. |
+| `LLM_MODEL` | `str` | Modelo de Claude a usar; leído de `LLM_MODEL`. Por defecto `"claude-sonnet-4-6"`. |
+| `CSV_PATH` | `pathlib.Path` | Ruta al dataset CSV, leída de `CSV_PATH` (default `"data/sample.csv"`). Si es relativa, se resuelve contra `PROJECT_ROOT`. |
+| `OUTPUT_DIR` | `pathlib.Path` | Directorio de salida para gráficos (`PROJECT_ROOT / "output"`). |
 
-**Nota:** al importar el módulo se ejecuta `load_dotenv(PROJECT_ROOT / ".env")`.
+**Nota:** al importar el módulo se ejecuta `load_dotenv(PROJECT_ROOT / ".env")`, por lo que las variables del `.env` se cargan como efecto secundario del import.
 
 ## llm
 
-Acceso al cliente de Anthropic. Construcción perezosa y cacheada en una única instancia de módulo (`_client`).
+Módulo de acceso al cliente de Anthropic. Encapsula la construcción perezosa (lazy) y cacheada del cliente SDK en una única instancia de módulo (`_client`).
 
 ### get_client
 
@@ -29,30 +29,20 @@ Acceso al cliente de Anthropic. Construcción perezosa y cacheada en una única 
 def get_client() -> anthropic.Anthropic
 ```
 
-Devuelve el cliente de Anthropic, construyéndolo la primera vez y reutilizándolo después.
+Devuelve el cliente de Anthropic, construyéndolo la primera vez y reutilizándolo (singleton de módulo) en llamadas posteriores.
 
-**Valor de retorno:** `anthropic.Anthropic`, inicializado con `config.ANTHROPIC_API_KEY`.
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| — | — | No recibe parámetros. |
+
+**Valor de retorno:** `anthropic.Anthropic` — instancia del cliente SDK, inicializada con `config.ANTHROPIC_API_KEY`.
 
 **Errores relevantes:**
-- `RuntimeError` — si `config.ANTHROPIC_API_KEY` está vacía.
+- `RuntimeError` — si `config.ANTHROPIC_API_KEY` está vacía (falta la clave en el `.env`).
 
 ## data
 
-Carga e inspección del dataset. Produce el resumen de esquema que alimenta el system prompt.
-
-### Constantes / Globales
-
-| Constante | Tipo | Descripción |
-|---|---|---|
-| `CARDINALITY_THRESHOLD` | `int` | `40`. Una columna categórica con hasta ese número de valores distintos se lista completa en `schema_summary`; por encima, solo una muestra. |
-
-### enrich_temporal
-
-```python
-def enrich_temporal(df: pd.DataFrame) -> pd.DataFrame
-```
-
-Si `df` tiene la columna `Fecha`, devuelve una copia con `Fecha` convertida a datetime y tres columnas derivadas: `Anio` (año calendario como texto), `Estacion` (Verano/Otoño/Invierno/Primavera, hemisferio sur) y `Mes` (nombre del mes en español). Si no hay `Fecha`, devuelve `df` sin cambios.
+Utilidades de carga e inspección del dataset. Cargan el CSV en un `DataFrame` de pandas y producen el resumen de esquema que alimenta el system prompt de Claude.
 
 ### load_csv
 
@@ -60,9 +50,17 @@ Si `df` tiene la columna `Fecha`, devuelve una copia con `Fecha` convertida a da
 def load_csv(path: str | Path) -> pd.DataFrame
 ```
 
-Carga un CSV con `pandas.read_csv` y aplica `enrich_temporal`.
+Carga un archivo CSV en un `DataFrame` de pandas.
 
-**Errores relevantes:** `FileNotFoundError` si la ruta no existe (lo maneja `app.py`); excepciones de parseo de pandas.
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `path` | `str \| pathlib.Path` | Ruta al archivo CSV a cargar. |
+
+**Valor de retorno:** `pandas.DataFrame` — el dataset cargado.
+
+**Errores relevantes:**
+- `FileNotFoundError` — si la ruta no existe (propagado por `pandas.read_csv`; manejado en `app.py`).
+- Otras excepciones de parseo de pandas (p. ej. `pandas.errors.ParserError`).
 
 ### is_numeric
 
@@ -70,7 +68,17 @@ Carga un CSV con `pandas.read_csv` y aplica `enrich_temporal`.
 def is_numeric(df: pd.DataFrame, column: str) -> bool
 ```
 
-`True` si la columna tiene dtype numérico. Lanza `KeyError` si la columna no existe.
+Indica si una columna del `DataFrame` es de tipo numérico.
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `df` | `pandas.DataFrame` | Dataset sobre el que se consulta. |
+| `column` | `str` | Nombre de la columna a evaluar. |
+
+**Valor de retorno:** `bool` — `True` si la columna tiene dtype numérico, `False` en caso contrario.
+
+**Errores relevantes:**
+- `KeyError` — si la columna no existe en el `DataFrame`.
 
 ### schema_summary
 
@@ -78,199 +86,172 @@ def is_numeric(df: pd.DataFrame, column: str) -> bool
 def schema_summary(df: pd.DataFrame, top_n: int = 5) -> str
 ```
 
-Resumen compacto del dataset para el system prompt: número de filas y, por columna, su descripción:
+Genera un resumen compacto del dataset (filas, columnas y estadísticas por columna) destinado al system prompt de Claude.
 
-- datetime: rango de fechas, cantidad de fechas distintas y una línea `Cobertura:` que marca las campañas (años calendario) parciales en los bordes del rango;
-- numérica: min/max/media (o "sin datos válidos");
-- categórica: todos los valores si hay `CARDINALITY_THRESHOLD` o menos; si no, los `top_n` más frecuentes indicando que es una muestra no exhaustiva.
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `df` | `pandas.DataFrame` | Dataset a resumir. |
+| `top_n` | `int` | Cantidad de valores frecuentes a listar por columna categórica. Default `5`. |
 
-Helpers internos: `_temporal_desc(fecha: pd.Series) -> str`, `_coverage_line(fecha: pd.Series) -> str`, `_categorical_desc(series: pd.Series, top_n: int) -> str`.
+**Valor de retorno:** `str` — texto multilínea: número de filas y, por cada columna, si es numérica (min/max/media, o "sin datos válidos" si todo es NaN) o categórica (valores más frecuentes).
 
-## charts (paquete)
+**Errores relevantes:** ninguno específico; asume que `df` es un `DataFrame` válido.
 
-`src/chatbot/charts/` agrupa las tools de graficado. Cada tool recibe el `DataFrame` más parámetros y devuelve `(figura_matplotlib, resumen_texto)`. Ante un parámetro inválido levanta `ChartError` con un mensaje legible que Claude puede usar para corregir. Usa el backend `Agg` de matplotlib. El `__init__` reexporta: `ChartError`, `TOOLS`, `tool_schemas`, `run_tool`, `bar_chart`, `line_chart`, `scatter_plot`, `histogram`, `pie_chart`, `soporte_animal`, `AGGS`, `CHART_PALETTE`, `AGG_LABELS`, `TITLE_FONTSIZE`, `TITLE_FONTWEIGHT` y los helpers `_apply_filters`, `_aggregate`, `_require_column`, `_require_numeric`.
+## charts
 
-Submódulos: `aggregate`, `basic`, `errors`, `filters`, `registry`, `soporte`, `style`.
-
-### charts.errors
-
-```python
-class ChartError(ValueError)
-```
-
-Parámetro inválido para una tool de graficado. Su mensaje se devuelve a Claude como `tool_result` con `is_error=True` para que reintente.
-
-### charts.style
-
-Constantes: `AGG_LABELS` (`{"sum": "Suma", "mean": "Promedio", "count": "Cantidad"}`), `TITLE_FONTSIZE` (`14`), `TITLE_FONTWEIGHT` (`"bold"`), `CHART_PALETTE` (lista de 6 colores hex con contraste >= 3:1 sobre blanco; ADR-022).
-
-```python
-def _titulo(agg, y, x)
-def _new_figure(figsize)
-```
-
-- `_titulo`: título legible tipo "Suma de Y por X".
-- `_new_figure`: crea `(fig, ax)` con fondo blanco y el ciclo de color `CHART_PALETTE`.
-
-### charts.aggregate
-
-Constante `AGGS = {"sum": "sum", "mean": "mean", "count": "count"}`: agregaciones soportadas (valida `agg` y puebla los `enum` de los schemas).
-
-Helpers internos (firmas reales):
-
-```python
-def _require_numeric(df, column)
-def _aggregate_mean_frame(df, x, y, universe=None)
-def _format_summary(frame)
-def _aggregate(df, x, y, agg, universe=None)
-def _aggregate_group_by(df, x, y, group_by, agg)
-def _format_summary_group_by(summary_frame, x, group_by)
-def _apply_top_n(grouped, top_n=None, order="desc")
-```
-
-- `agg="mean"` produce por grupo `valor`, `n` (filas) y `n_no_nulo`; con `universe` incluye categorías sin filas (valor NaN, `n=0`).
-- `_aggregate_group_by` arma el pivot por `[x, group_by]` para comparar series.
-- `_apply_top_n` recorta a las N categorías de mayor (`"desc"`) o menor (`"asc"`) valor.
-
-### charts.filters
-
-Filtrado compartido por todas las tools. Todo es interno salvo `_FILTER_PROPERTIES` (fragmento de `input_schema` con `filter_col`, `filter_val`, `filters`, `date_from`, `date_to`).
-
-```python
-def _require_column(df, column)
-def _valores_sugeridos(available)
-def _normalize_filter_entries(filter_col, filter_val, filters)
-def _apply_filter_entry(df, entry)
-def _apply_filters(df, filter_col=None, filter_val=None, date_from=None, date_to=None, filters=None)
-```
-
-- `filter_col`/`filter_val` (forma simple) y `filters` (lista de `{col, vals}`; AND entre entradas, OR entre los `vals` de una entrada; ADR-034) se combinan en AND.
-- `date_from`/`date_to` (ISO 8601) filtran por `Fecha`.
-- Lanza `ChartError` si la columna o el valor no existen (con valores sugeridos), si `filter_col` no trae `filter_val`, si la fecha es inválida o si el resultado queda vacío.
-
-### charts.basic
-
-Tools de graficado generales y sus schemas (`BAR_CHART_SCHEMA`, `LINE_CHART_SCHEMA`, `SCATTER_PLOT_SCHEMA`, `HISTOGRAM_SCHEMA`, `PIE_CHART_SCHEMA`). Todas las tools devuelven `tuple[matplotlib.figure.Figure, str]` y aceptan los parámetros de filtrado (`filter_col`, `filter_val`, `date_from`, `date_to`, `filters`) descritos en `charts.filters`.
-
-#### bar_chart
-
-```python
-def bar_chart(df, x, y=None, agg="sum", filter_col=None, filter_val=None, date_from=None, date_to=None, filters=None, top_n=None, order="desc", reference_line=None, group_by=None)
-```
-
-Barras: agrega `y` (numérica; omitir con `agg="count"`) por `x`. `top_n`/`order` recortan a ranking. `reference_line="mean"` dibuja el promedio del subconjunto graficado y lo informa en el summary. `group_by` dibuja barras agrupadas por una segunda columna categórica (ADR-036); no se combina con `top_n` ni `reference_line`, y no puede ser igual a `x`.
-
-#### line_chart
-
-```python
-def line_chart(df, x, y=None, agg="sum", filter_col=None, filter_val=None, date_from=None, date_to=None, filters=None, top_n=None, order="desc", group_by=None)
-```
-
-Líneas: tendencia de `y` agregada por `x`, ordenada por índice. Con `group_by` dibuja una línea por valor (no combinable con `top_n`).
-
-#### scatter_plot
-
-```python
-def scatter_plot(df, x, y, filter_col=None, filter_val=None, date_from=None, date_to=None, filters=None)
-```
-
-Dispersión entre dos columnas numéricas; el summary trae `n` y la correlación (o `"N/A (varianza cero)"`).
-
-#### histogram
-
-```python
-def histogram(df, column, bins=20, filter_col=None, filter_val=None, date_from=None, date_to=None, filters=None)
-```
-
-Histograma de una columna numérica; el summary es el `describe()` de la columna.
-
-#### pie_chart
-
-```python
-def pie_chart(df, category, value=None, agg="sum", filter_col=None, filter_val=None, date_from=None, date_to=None, filters=None, top_n=None, order="desc")
-```
-
-Torta por categoría. Lanza `ChartError` si la agregación produce valores negativos. Con `agg="mean"`, las categorías sin datos se listan en el summary pero no se dibujan.
-
-Errores comunes de las tools de `basic`: `ChartError` por columna inexistente, `agg` inválido, `y` faltante con `agg` distinto de `count`, columna no numérica o filtros que no devuelven datos.
-
-Helpers internos: `_universo_categorias(df, col, filter_col, filter_val, filters)`, `_grouped_values_and_summary(grouped)`, `_add_reference_line(ax, valores, reference_line)`, `_validar_group_by(x, group_by, top_n, reference_line=None)`.
-
-### charts.soporte
-
-```python
-def soporte_animal(df, filter_col=None, filter_val=None, date_from=None, date_to=None, racion_kg_dia=8.0, filters=None, group_by="Lote", n_ev=None)
-```
-
-Estima la capacidad de carga (EV soportados y EV/ha) a partir de `Kg MS ha/día` y `Superficie ha`. `racion_kg_dia` (kg MS/día por EV) debe ser > 0; `group_by` admite `"Lote"`, `"Campo"` o `"Recurso"`; `n_ev` (opcional, > 0) agrega las hectáreas requeridas al summary. Devuelve `(fig, resumen)`; la figura muestra EV soportados por grupo. El resumen incluye la nota de que es una estimación de capacidad potencial máxima. Schema: `SOPORTE_ANIMAL_SCHEMA`.
-
-**Errores relevantes:** `ChartError` si `racion_kg_dia` o `n_ev` son <= 0, si `group_by` es inválido, si faltan las columnas requeridas o si el subconjunto queda vacío.
-
-### charts.registry
-
-```python
-TOOLS = {...}  # bar_chart, line_chart, scatter_plot, histogram, pie_chart, soporte_animal
-def tool_schemas()
-def run_tool(name, df, params)
-```
-
-- `TOOLS`: cada clave mapea a `{"fn": <función>, "schema": <schema SDK>}`. Seis tools registradas.
-- `tool_schemas()` → `list[dict]` con el `schema` de cada tool, para el parámetro `tools` de `messages.create`.
-- `run_tool(name, df, params)` despacha la tool por nombre expandiendo `params` como kwargs. Devuelve lo que devuelva la tool. Lanza `ChartError` si `name` es desconocida o si los parámetros no coinciden con la firma (`TypeError` reenvasado), además de los `ChartError` propios de la tool.
-
-## prompt (paquete)
-
-`src/chatbot/prompt/` ensambla el system prompt a partir de secciones, una por archivo (TECH-159). Cada módulo expone `SECCION: str`, salvo `base` que expone `seccion(schema)` porque interpola el esquema.
+Tools de graficado predefinidas. Cada función recibe el `DataFrame` más parámetros validados y devuelve `(figura_matplotlib, resumen_datos_texto)`. Ante un parámetro inválido levantan `ChartError` con un mensaje legible que Claude puede usar para corregir. Usa el backend `Agg` de matplotlib (sin display), apto para servidor/tests.
 
 ### Constantes / Globales
 
 | Constante | Tipo | Descripción |
 |---|---|---|
-| `SECCIONES` | `tuple[str, ...]` | Orden fijo de las secciones: `base`, `temporal`, `valores`, `filtros`, `recursos`, `graficos`, `soporte`, `ganaderia`, `clima`, `limites`. |
+| `AGGS` | `dict[str, str]` | Agregaciones soportadas: `{"sum", "mean", "count"}`. Se usa para validar el parámetro `agg` y para poblar los `enum` de los schemas. |
+| `TOOLS` | `dict[str, dict]` | Registro de tools disponibles. Cada clave (`bar_chart`, `line_chart`, `scatter_plot`, `histogram`, `pie_chart`) mapea a un dict con `"fn"` (la función Python) y `"schema"` (definición de tool para el SDK de Anthropic: `name`, `description`, `input_schema`). |
 
-### system_prompt
-
-```python
-def system_prompt(schema: str) -> str
-```
-
-Concatena las secciones no vacías en el orden de `SECCIONES`, separadas por una línea en blanco. Es lo que usa `agent._system_prompt`.
-
-### base.seccion
+### ChartError
 
 ```python
-def seccion(schema: str) -> str
+class ChartError(ValueError)
 ```
 
-Rol del asistente más el bloque "Esquema del dataset" con `schema`.
+Excepción que representa un parámetro inválido para una tool de graficado. Su mensaje es legible y está pensado para devolverse a Claude como `tool_result` con `is_error=True`, de modo que reintente con parámetros corregidos. Al heredar de `ValueError`, puede capturarse también como tal.
 
-### Secciones (`SECCION`)
+### bar_chart
 
-| Módulo | Contenido |
-|---|---|
-| `temporal` | Columnas derivadas (`Anio`, `Estacion`) y resolución de expresiones temporales relativas contra la última fecha con datos. |
-| `valores` | Resolución de valores categóricos y coloquialismos; no negar un valor sin haber probado la tool. |
-| `filtros` | Parámetros de filtrado disponibles en todas las tools y regla de comparación multivalor. |
-| `recursos` | Categorías de dominio agregadas sobre `Recurso` (ADR-035), traducidas a `filters`. |
-| `graficos` | Salvedades de composición al leer el summary de `agg='mean'` (`n`, `n_no_nulo`). |
-| `soporte` | Cuándo y cómo usar la tool `soporte_animal`. |
-| `ganaderia` | Guía de dominio ganadero: equivalencias EV por categoría (ADR-038). |
-| `clima` | El dataset no tiene variables climáticas: responder sin tool call, sin proxy (ADR-033). |
-| `limites` | Transparencia sobre los límites de las tools en la explicación. |
+```python
+def bar_chart(df, x, y=None, agg="sum")
+```
 
-## ui_theme
+Gráfico de barras: agrega una columna numérica (`y`) por una categórica (`x`) según `agg`.
 
-Tokens de estilo de la interfaz. No expone funciones.
-
-| Constante | Tipo | Descripción |
+| Parámetro | Tipo | Descripción |
 |---|---|---|
-| `THEME_CSS` | `str` | Bloque `<style>` con las 56 custom properties CSS del contrato de estilo (estilo `minimalista`, `:root`) más reglas sobre selectores de Streamlit: anillo de foco del input del chat, separación entre turnos, contraste AA de `st.warning`/`st.error` y tipografía monoespaciada del caption. `app.py` lo inyecta una vez con `st.markdown(..., unsafe_allow_html=True)` tras `st.set_page_config`. |
+| `df` | `pandas.DataFrame` | Dataset de origen. |
+| `x` | `str` | Columna categórica para el eje X (agrupación). |
+| `y` | `str \| None` | Columna numérica a agregar. Debe omitirse/`None` cuando `agg="count"`. |
+| `agg` | `str` | Agregación: `"sum"`, `"mean"` o `"count"`. Default `"sum"`. |
 
-Los `data-testid` usados están verificados para Streamlit 1.63.0 y pueden cambiar entre versiones.
+**Valor de retorno:** `tuple[matplotlib.figure.Figure, str]` — la figura y el resumen textual de la serie agrupada.
+
+**Errores relevantes:**
+- `ChartError` — si `x` no existe, si `agg` es inválido, si falta `y` para una agregación distinta de `count`, o si `y` no es numérica.
+
+### line_chart
+
+```python
+def line_chart(df, x, y=None, agg="sum")
+```
+
+Gráfico de líneas: tendencia de una columna agregada (`y`) por otra (`x`, p. ej. una fecha), ordenada por índice.
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `df` | `pandas.DataFrame` | Dataset de origen. |
+| `x` | `str` | Columna para el eje X (categoría o etiqueta, típicamente temporal). |
+| `y` | `str \| None` | Columna numérica a agregar. Omitir/`None` cuando `agg="count"`. |
+| `agg` | `str` | Agregación: `"sum"`, `"mean"` o `"count"`. Default `"sum"`. |
+
+**Valor de retorno:** `tuple[matplotlib.figure.Figure, str]` — la figura y el resumen textual de la serie agrupada y ordenada.
+
+**Errores relevantes:**
+- `ChartError` — si `x` no existe, si `agg` es inválido, si falta `y` para agregación distinta de `count`, o si `y` no es numérica.
+
+### scatter_plot
+
+```python
+def scatter_plot(df, x, y)
+```
+
+Gráfico de dispersión entre dos columnas numéricas, para observar su relación. Incluye la correlación en el resumen.
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `df` | `pandas.DataFrame` | Dataset de origen. |
+| `x` | `str` | Columna numérica para el eje X. |
+| `y` | `str` | Columna numérica para el eje Y. |
+
+**Valor de retorno:** `tuple[matplotlib.figure.Figure, str]` — la figura y un resumen con `n` y la correlación entre `x` e `y` (o `"N/A (varianza cero)"` si no es calculable).
+
+**Errores relevantes:**
+- `ChartError` — si `x` o `y` no existen o no son numéricas.
+
+### histogram
+
+```python
+def histogram(df, column, bins=20)
+```
+
+Histograma de la distribución de una columna numérica.
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `df` | `pandas.DataFrame` | Dataset de origen. |
+| `column` | `str` | Columna numérica a distribuir. |
+| `bins` | `int` | Cantidad de bins. Default `20` (se castea con `int()`). |
+
+**Valor de retorno:** `tuple[matplotlib.figure.Figure, str]` — la figura y el resumen `describe()` de la columna.
+
+**Errores relevantes:**
+- `ChartError` — si `column` no existe o no es numérica.
+
+### pie_chart
+
+```python
+def pie_chart(df, category, value=None, agg="sum")
+```
+
+Gráfico de torta: proporción de una columna (`value`) agregada por categoría (`category`).
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `df` | `pandas.DataFrame` | Dataset de origen. |
+| `category` | `str` | Columna categórica que define los sectores. |
+| `value` | `str \| None` | Columna numérica a agregar. Omitir/`None` cuando `agg="count"`. |
+| `agg` | `str` | Agregación: `"sum"`, `"mean"` o `"count"`. Default `"sum"`. |
+
+**Valor de retorno:** `tuple[matplotlib.figure.Figure, str]` — la figura y el resumen textual de la serie agrupada.
+
+**Errores relevantes:**
+- `ChartError` — si `category` no existe, si `agg` es inválido, si falta `value` para agregación distinta de `count`, si `value` no es numérica, o si la agregación produce valores negativos (la torta exige valores no negativos).
+
+### tool_schemas
+
+```python
+def tool_schemas()
+```
+
+Devuelve la lista de schemas de tools en el formato esperado por el SDK de Anthropic, para pasar en el parámetro `tools` de `messages.create`.
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| — | — | No recibe parámetros. |
+
+**Valor de retorno:** `list[dict]` — lista de los `schema` de cada entrada de `TOOLS`.
+
+**Errores relevantes:** ninguno.
+
+### run_tool
+
+```python
+def run_tool(name, df, params)
+```
+
+Despacha la ejecución de una tool de graficado por nombre, aplicando sus parámetros al `DataFrame`.
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `name` | `str` | Nombre de la tool (clave de `TOOLS`, p. ej. `"bar_chart"`). |
+| `df` | `pandas.DataFrame` | Dataset de origen. |
+| `params` | `dict` | Parámetros de la tool (se expanden como kwargs a la función). |
+
+**Valor de retorno:** `tuple[matplotlib.figure.Figure, str]` — lo que devuelva la tool invocada.
+
+**Errores relevantes:**
+- `ChartError` — si `name` no está en `TOOLS`, si los parámetros no coinciden con la firma de la función (`TypeError` reenvasado), o cualquier `ChartError` propagado desde la tool concreta.
 
 ## agent
 
-Orquestación: consulta en lenguaje natural → Claude elige (o no) una tool → se renderiza el gráfico → Claude explica el resultado. Ante parámetros inválidos (`ChartError`) devuelve el error a Claude para que corrija y reintenta.
+Orquestación del flujo: consulta en lenguaje natural → Claude elige una tool (tool use) → se renderiza el gráfico → Claude explica el resultado. Reintenta una vez ante parámetros inválidos, devolviéndole el error a Claude para que corrija.
 
 ### Constantes / Globales
 
@@ -285,40 +266,20 @@ Orquestación: consulta en lenguaje natural → Claude elige (o no) una tool →
 def answer(query: str, df, schema: str)
 ```
 
-Punto de entrada de la orquestación. En todos los intentos (incluido el reintento tras un `ChartError`) llama a Claude con `tool_choice={"type": "auto", "disable_parallel_tool_use": True}`: Claude puede elegir una tool o responder solo con texto, y nunca emite varias tool calls en paralelo (ADR-037).
+Punto de entrada de la orquestación: dada una consulta en lenguaje natural, obtiene de Claude la elección de tool, genera el gráfico y devuelve su explicación. En el primer intento fuerza el uso de tool (`tool_choice="any"`); en el reintento usa `"auto"`.
 
 | Parámetro | Tipo | Descripción |
 |---|---|---|
 | `query` | `str` | Consulta del usuario en lenguaje natural. |
 | `df` | `pandas.DataFrame` | Dataset sobre el que responder. |
-| `schema` | `str` | Resumen del esquema (de `data.schema_summary`) para el system prompt. |
+| `schema` | `str` | Resumen del esquema (de `data.schema_summary`) que se inyecta al system prompt. |
 
-**Valor de retorno:** tupla `(fig, texto)`.
-- Con tool call: `fig` es la `matplotlib.figure.Figure` generada y `texto` la explicación (2-4 frases, obtenida con `_explain`).
-- Sin tool call pero con texto (p. ej. una aclaración o abstención porque el dato no existe, como en `prompt/clima`): `fig` es `None` y `texto` es el texto de Claude (`return None, text`). Es un caso válido, no un error (ADR-037). Quien llama debe tolerar `fig is None` (`app.py` renderiza solo texto).
+**Valor de retorno:** `tuple[matplotlib.figure.Figure, str]` — la figura generada y el texto explicativo (2–4 frases).
 
 **Errores relevantes:**
-- `RuntimeError` — si Claude no elige tool **y** no devuelve texto; si se agotan los reintentos tras `ChartError` ("No se pudo generar un gráfico válido tras varios intentos."); o si `_explain` falla (la figura se cierra con `plt.close` antes de propagar).
-- Los `ChartError` intermedios se capturan y se devuelven a Claude como `tool_result` con `is_error=True`; no se propagan desde `answer`.
-- Puede propagar errores del cliente de Anthropic.
-
-### answer_trace
-
-```python
-def answer_trace(query: str, df, schema: str) -> dict
-```
-
-Ejecuta el mismo loop agéntico que `answer` (mismo `tool_choice` y mismos reintentos) pero, en vez de devolver la figura, registra las tool calls y la explicación. Está pensada para auditorías en batch (golden set): no renderiza ni guarda el gráfico (cierra la figura) y no lanza en los casos borde, para no abortar un batch por una sola pregunta.
-
-**Valor de retorno:** `dict` con las claves:
-
-| Clave | Descripción |
-|---|---|
-| `query` | La consulta recibida. |
-| `calls` | Lista de `{"name", "input"}` de cada tool call hecha, incluidos reintentos; las que fallaron llevan además `"error"`. |
-| `summary` | Resumen de datos de la tool exitosa, o `None`. |
-| `explanation` | Texto de explicación. Sin tool call es el texto de Claude (puede ser `""`); si la explicación falla, una nota entre guiones bajos. |
-| `status` | `"ok"`; `"ok_sin_texto"` (gráfico generado pero `_explain` falló); `"no_tool"` (Claude respondió sin tool, ADR-037); `"failed"` (reintentos agotados). |
+- `RuntimeError` — si Claude responde con texto sin elegir tool; si no se logra un gráfico válido tras agotar los reintentos; o si la explicación falla (en cuyo caso la figura se cierra con `plt.close` antes de propagar).
+- `ChartError` — puede propagarse desde `run_tool` en el último intento fallido (los intentos intermedios se capturan y se reintentan).
+- Además puede propagar errores del cliente de Anthropic (p. ej. de `messages.create`).
 
 ### _explain
 
@@ -326,19 +287,25 @@ Ejecuta el mismo loop agéntico que `answer` (mismo `tool_choice` y mismos reint
 def _explain(client, system, messages, assistant_content, tool_use, summary)
 ```
 
-Interna. Segunda llamada a Claude (sin `tools`), pasándole el `tool_result` con el resumen de datos, para obtener la explicación (2-4 frases). Devuelve `str`; lanza `RuntimeError` si Claude no devuelve texto.
+Función interna (privada por convención `_`). Realiza una segunda llamada a Claude, pasándole el `tool_result` con el resumen de datos, para obtener la explicación textual del gráfico. No forma parte de la superficie pública, pero se documenta por completitud.
 
-### _system_prompt
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `client` | `anthropic.Anthropic` | Cliente SDK ya inicializado. |
+| `system` | `str` | System prompt usado en toda la conversación. |
+| `messages` | `list[dict]` | Historial de mensajes acumulado hasta el momento. |
+| `assistant_content` | `list` | Contenido de la respuesta del asistente que contenía el `tool_use`. |
+| `tool_use` | `object` | Bloque `tool_use` elegido por Claude (aporta `id` y `name`). |
+| `summary` | `str` | Resumen textual de los datos del gráfico generado. |
 
-```python
-def _system_prompt(schema: str) -> str
-```
+**Valor de retorno:** `str` — texto explicativo del gráfico (2–4 frases).
 
-Interna. Delega en `prompt.system_prompt(schema)`.
+**Errores relevantes:**
+- `RuntimeError` — si Claude no devuelve texto en la explicación.
 
 ## app
 
-Entrypoint de la interfaz web (Streamlit), en la raíz del proyecto (`app.py`, se ejecuta con `streamlit run app.py`). No expone funciones públicas reutilizables.
+Entrypoint de la interfaz web (Streamlit). Carga el dataset (cacheado), muestra el chat con historial de sesión, valida la entrada del usuario, invoca `agent.answer` y renderiza el gráfico + explicación. No expone funciones públicas reutilizables: es un script ejecutado por Streamlit (`streamlit run app.py`).
 
 ### _load
 
@@ -347,19 +314,26 @@ Entrypoint de la interfaz web (Streamlit), en la raíz del proyecto (`app.py`, s
 def _load()
 ```
 
-Interna, cacheada por Streamlit. Carga `config.CSV_PATH` con `load_csv` y calcula `schema_summary`. Devuelve `tuple[pandas.DataFrame, str]`.
+Función interna cacheada por Streamlit. Carga el CSV configurado y calcula su resumen de esquema una sola vez por sesión.
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| — | — | No recibe parámetros; usa `config.CSV_PATH`. |
+
+**Valor de retorno:** `tuple[pandas.DataFrame, str]` — el dataset cargado y su `schema_summary`.
+
+**Errores relevantes:**
+- `FileNotFoundError` — capturado en el cuerpo del script para mostrar un error amigable y detener la app (`st.stop`).
+- Otras excepciones de carga — capturadas genéricamente, se registra el traceback en `stderr` y se detiene la app.
 
 **Flujo del script (nivel de módulo):**
-- Configura la página, inyecta `ui_theme.THEME_CSS` y muestra el título.
-- Carga `df, schema` con `_load()`; `FileNotFoundError` y otras excepciones se registran en `stderr`, se muestra un error amigable y se detiene la app (`st.stop`).
+- Configura la página y el título; carga `df, schema` vía `_load()` con manejo de errores.
 - Muestra un caption con nombre del dataset, filas y columnas.
-- Mantiene `st.session_state.history` (lista de `{query, img_bytes, text}`) y la re-renderiza en cada rerun; `img_bytes` es `None` en las respuestas sin gráfico, y en ese caso solo se escribe el texto.
-- Muestra un expander con ejemplos de preguntas mientras el historial está vacío.
-- Valida la consulta: rechaza vacías y las que superen `MAX_QUERY_LEN = 2000`.
-- Invoca `answer(query, df, schema)` dentro de un spinner; captura `ChartError`, `RuntimeError` y `Exception` con mensajes específicos y traceback en `stderr`.
-- Si `fig is None` (ADR-037), escribe el texto y lo guarda en el historial con `img_bytes=None`. Si hay figura, guarda `ultimo_grafico.png` en `config.OUTPUT_DIR`, renderiza la imagen y el texto, agrega al historial y cierra la figura con `plt.close` en `finally`.
+- Mantiene `st.session_state.history` (lista de `{query, img_bytes, text}`) y la re-renderiza en cada rerun.
+- Valida la consulta contra `MAX_QUERY_LEN = 2000` y rechaza vacías.
+- Invoca `answer(query, df, schema)` dentro de un spinner; captura `ChartError`, `RuntimeError` y `Exception` mostrando mensajes específicos y registrando el traceback en `stderr`.
+- En éxito: crea `OUTPUT_DIR`, guarda `ultimo_grafico.png`, renderiza la imagen en el chat, agrega al historial y cierra la figura con `plt.close` en `finally`.
 
 ## Ver también
 - [Flujo end-to-end del chatbot](flujo_producto.md): narrativa paso a paso y diagrama
   Mermaid del flujo completo, desde la entrada del usuario hasta la respuesta en pantalla.
-- [ADR-037](decisiones/ADR-037_respuestas_sin_tool_call.md): respuestas sin tool call, `tool_choice` auto y retorno `(None, texto)`.

@@ -1,4 +1,4 @@
-"""System prompt del agente, ensamblado a partir de secciones por archivo (TECH-159).
+"""System prompt del agente, ensamblado a partir de secciones por archivo (HANK-TECH-159).
 
 Cada módulo de sección expone una constante `SECCION: str` (vacía si todavía no tiene
 contenido), salvo `base`, que expone `seccion(schema)` porque necesita interpolar el

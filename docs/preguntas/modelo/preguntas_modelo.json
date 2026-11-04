@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generado_por": "scripts/preguntas_modelo.py",
-  "updated_at": "2026-09-14 16:26",
+  "updated_at": "2026-11-03 20:47",
   "preguntas": [
     {
       "id": "M001",
@@ -1944,6 +1944,422 @@
         "salvedades": []
       },
       "estado_curacion": "migrada",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M069",
+      "grupo": "P25",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:25:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Comparaciones Cruzadas Avanzadas (Lote vs. Recurso vs. Campo)",
+      "pregunta": "¿El lote de ryegrass del Campo Gabi está rindiendo más que el de ryegrass del Campo La Paz?",
+      "hash_texto": "ef5706e28c6a",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M070",
+      "grupo": "P26",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:26:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Comparaciones Cruzadas Avanzadas (Lote vs. Recurso vs. Campo)",
+      "pregunta": "¿Qué campo tiene la brecha más grande entre sus lotes de mejor y peor producción hoy para campos naturales?",
+      "hash_texto": "d76435ff0afc",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M071",
+      "grupo": "P27",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:27:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Comparaciones Cruzadas Avanzadas (Lote vs. Recurso vs. Campo)",
+      "pregunta": "Comparame la tasa de crecimiento promedio histórica de los verdeos de 'Banchero' contra las pasturas de 'Casco'.",
+      "hash_texto": "30c2430d12bf",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M072",
+      "grupo": "P28",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:28:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Comparaciones Cruzadas Avanzadas (Lote vs. Recurso vs. Campo)",
+      "pregunta": "¿Qué recurso forrajero me dio la producción más estable entre años a lo largo de los últimos 7 años en todos los campos?",
+      "hash_texto": "d59580cdd627",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M073",
+      "grupo": "P29",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:29:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Cálculo de Raciones y Dinámica de Carga",
+      "pregunta": "¿Cuántos kilos de materia seca por hectárea por día estoy produciendo en promedio en todo el establecimiento Casco?",
+      "hash_texto": "0e53e485869f",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M074",
+      "grupo": "P30",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:30:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Cálculo de Raciones y Dinámica de Carga",
+      "pregunta": "Comparame las raciones acumuladas por hectárea durante los últimos 25 días entre el Lote 6 A y 16 A (festuca) de El Progreso.",
+      "hash_texto": "41e3ba03a9f7",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M075",
+      "grupo": "P31",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:31:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Cálculo de Raciones y Dinámica de Carga",
+      "pregunta": "Ranking de campos según la cantidad de kilos de pasto generados por milímetro de lluvia caído.",
+      "hash_texto": "18346a80d131",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M076",
+      "grupo": "P32",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:32:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Monitoreo y Comparativa de Tasa de Crecimiento",
+      "pregunta": "¿Cuál es la tasa de crecimiento promedio de El Puesto este mes?",
+      "hash_texto": "2f0f89e3364e",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M077",
+      "grupo": "P33",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:33:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Monitoreo y Comparativa de Tasa de Crecimiento",
+      "pregunta": "¿Cómo viene la tasa de crecimiento de la alfalfa este mes en comparación con el promedio histórico?",
+      "hash_texto": "6586fd622b69",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M078",
+      "grupo": "P34",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:34:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Monitoreo y Comparativa de Tasa de Crecimiento",
+      "pregunta": "¿Qué lote es el que está creciendo más rápido esta semana en Ronald?",
+      "hash_texto": "512f0d817331",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M079",
+      "grupo": "P35",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:35:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Monitoreo y Comparativa de Tasa de Crecimiento",
+      "pregunta": "¿Qué lote es el que está creciendo más rápido esta semana en todos los campos del grupo?",
+      "hash_texto": "d316580cc8fc",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M080",
+      "grupo": "P36",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:36:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Monitoreo y Comparativa de Tasa de Crecimiento",
+      "pregunta": "¿Cuál fue el mes de mayor producción de pasto en el lote 4 el año pasado en el Bajito?",
+      "hash_texto": "9ff52e83bc08",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M081",
+      "grupo": "P37",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:37:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Interacción con el Clima y Precipitaciones",
+      "pregunta": "Con las lluvias de esta semana, ¿cuánto debería aumentar la tasa de crecimiento de los verdeos de Santa Fé?",
+      "hash_texto": "c8a0ae8f44de",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M082",
+      "grupo": "P38",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:38:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Interacción con el Clima y Precipitaciones",
+      "pregunta": "¿Cómo afectó la sequía del año pasado a la producción de pasturas respecto al promedio histórico?",
+      "hash_texto": "fe4a94e2cba3",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M083",
+      "grupo": "P39",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:39:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Interacción con el Clima y Precipitaciones",
+      "pregunta": "¿Cuánto cayó la producción de pasto respecto al histórico en los meses con menos de 30 mm de lluvia?",
+      "hash_texto": "704ec0d33441",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
+      "notas": null,
+      "huerfana": false
+    },
+    {
+      "id": "M084",
+      "grupo": "P40",
+      "variante": "literal",
+      "origen": {
+        "tipo": "ronda3",
+        "archivo": "docs/preguntas/02-preguntas/02-preguntas.md",
+        "id_origen": "02-preguntas:40:literal",
+        "fecha_alta": "2026-10-29"
+      },
+      "categoria": "Interacción con el Clima y Precipitaciones",
+      "pregunta": "Si el pronóstico da 50 mm para este mes, ¿qué crecimiento de pasto puedo esperar en las pasturas?",
+      "hash_texto": "1458c6302d94",
+      "tags": [],
+      "tool_esperada": null,
+      "expectativa_preregistrada": null,
+      "respuesta_esperada": {
+        "resumen": null,
+        "debe_incluir": [],
+        "no_debe": [],
+        "salvedades": []
+      },
+      "estado_curacion": "sin_curar",
       "notas": null,
       "huerfana": false
     }

@@ -22,7 +22,7 @@ def _valores_sugeridos(available):
 
 
 def _normalize_filter_entries(filter_col, filter_val, filters):
-    """Normaliza filter_col/filter_val (legacy) y filters (ADR-034) a una lista de
+    """Normaliza filter_col/filter_val (legacy) y filters (HANK-ADR-034) a una lista de
     entradas {col, vals}, aplicadas en AND en el orden: legacy primero, luego filters."""
     entries = []
     if filter_col is not None:

@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-034 — Filtros: lista de pares columna/valores (`filters`) con retrocompatibilidad
+# HANK-ADR-034 — Filtros: lista de pares columna/valores (`filters`) con retrocompatibilidad
 
 ## Estado
 
@@ -49,11 +49,11 @@ válidos a 30** (`… y N más`).
 
 ## Consecuencias
 
-- Positivas: una sola decisión resuelve TECH-118, TECH-152 y el mecanismo de TECH-123; el agente
+- Positivas: una sola decisión resuelve HANK-TECH-118, HANK-TECH-152 y el mecanismo de HANK-TECH-123; el agente
   gana expresividad sin tool calls extra; se corta el volcado de 622 valores al modelo.
 - Deuda / costo asumido: más superficie de error de parámetros (cubierta por el loop de reintento
   con `ChartError`); el truncado del error es un cambio observable en las trazas.
 
 ## Relacionadas
 
-- Extiende ADR-009. Relacionada con TECH-118, TECH-152, TECH-123, TECH-151.
+- Extiende HANK-ADR-009. Relacionada con HANK-TECH-118, HANK-TECH-152, HANK-TECH-123, HANK-TECH-151.

@@ -1,4 +1,4 @@
-"""Salvedades de composición al leer el summary de `agg='mean'` (TECH-153).
+"""Salvedades de composición al leer el summary de `agg='mean'` (HANK-TECH-153).
 
 El summary de `bar_chart`/`line_chart`/`pie_chart` con `agg='mean'` trae, por grupo,
 `n` (filas del grupo) y `n_no_nulo` (valores no nulos de la columna agregada) además del
@@ -28,7 +28,7 @@ SECCION = (
     "\"sin datos en el período\" en vez de omitirla en silencio.\n"
     "5. Si `n_no_nulo` es notablemente menor que `n` en un grupo, señalá que buena parte de "
     "esos registros no tiene valor cargado para esa columna.\n\n"
-    "## Ranking top/bottom-N y línea de referencia (TECH-119)\n\n"
+    "## Ranking top/bottom-N y línea de referencia (HANK-TECH-119)\n\n"
     "`bar_chart`, `line_chart` y `pie_chart` aceptan `top_n` (entero) + `order` ('asc'/'desc') "
     "para preguntas de ranking (ej: '¿cuáles son los 3 lotes con menor tasa de crecimiento?', "
     "'¿qué lote tiene mayor superficie?'). Preferí estos parámetros antes que pedir todo "
@@ -47,7 +47,7 @@ SECCION = (
     "promedio del subconjunto graficado (ya filtrado, y recortado por `top_n` si se usó), y el "
     "summary indica ese valor junto con qué categorías quedan por encima/por debajo — útil "
     "para preguntas del tipo '¿qué lotes están por debajo del promedio?'.\n\n"
-    "## Comparar dos o más series (`group_by`, TECH-122/ADR-036)\n\n"
+    "## Comparar dos o más series (`group_by`, HANK-TECH-122/HANK-ADR-036)\n\n"
     "`bar_chart` y `line_chart` aceptan `group_by`: una columna categórica adicional para "
     "comparar dos o más series en el mismo gráfico, sin necesitar más de una tool call por "
     "consulta. Agrupa por `[x, group_by]` (`bar_chart` dibuja barras agrupadas, `line_chart` "

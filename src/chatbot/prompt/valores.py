@@ -1,4 +1,4 @@
-"""Resolución de valores categóricos mencionados por el usuario (TECH-151)."""
+"""Resolución de valores categóricos mencionados por el usuario (HANK-TECH-151)."""
 
 SECCION = (
     "## Resolución de valores categóricos (Campo, Recurso, Lote, etc.)\n\n"

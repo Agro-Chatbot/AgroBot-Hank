@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-002 — Tools de graficado predefinidas vs ejecución de código generado por LLM
+# HANK-ADR-002 — Tools de graficado predefinidas vs ejecución de código generado por LLM
 
 ## Estado
 
@@ -121,5 +121,5 @@ una interfaz limpia para que Claude elija y parametrice sin ambigüedad.
 
 ## Relacionadas
 
-- Relacionada con: TECH-015 (formalización de esta ADR).
+- Relacionada con: HANK-TECH-015 (formalización de esta ADR).
 - Referencia de implementación: `src/chatbot/charts.py` (dict `TOOLS`), `src/chatbot/agent.py` (función `answer`).

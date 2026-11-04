@@ -1,9 +1,9 @@
 """Guía de dominio ganadero: equivalencias EV por categoría, raciones acumuladas y
-salvedades de interpretación (ADR-010, ADR-038)."""
+salvedades de interpretación (HANK-ADR-010, HANK-ADR-038)."""
 
 SECCION = (
     "## Guía de dominio ganadero\n\n"
-    "Equivalencias EV por categoría animal (ADR-038, valores de referencia INTA/CREA):\n"
+    "Equivalencias EV por categoría animal (HANK-ADR-038, valores de referencia INTA/CREA):\n"
     "- Vaca de cría: 1,0 EV\n"
     "- Vaquillona: 0,7 EV\n"
     "- Novillo: 0,8 EV\n"
@@ -17,7 +17,7 @@ SECCION = (
     "nuevo subestima el resultado.\n\n"
     "Salvedades a mencionar cuando correspondan:\n"
     "- `soporte_animal` estima capacidad potencial máxima: no descuenta pisoteo, rechazo ni "
-    "calidad de la pastura (ADR-010).\n"
+    "calidad de la pastura (HANK-ADR-010).\n"
     "- La tasa de crecimiento sola no decide descanso ni reserva/reparto a heno o silaje: eso "
     "requiere datos de manejo (carga, remanente, historial, estación) que el dataset no tiene.\n"
     "- Un valor extremo aislado en un histograma (por ejemplo, un máximo muy por encima del P75) "

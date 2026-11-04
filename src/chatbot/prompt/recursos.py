@@ -1,6 +1,6 @@
-"""Buckets de dominio sobre la columna `Recurso` (TECH-123, ADR-035).
+"""Buckets de dominio sobre la columna `Recurso` (HANK-TECH-123, HANK-ADR-035).
 
-No son columnas del dataset ni binning de `data.py` (ADR-008): son vocabulario de dominio
+No son columnas del dataset ni binning de `data.py` (HANK-ADR-008): son vocabulario de dominio
 que el usuario nombra sin conocer los valores exactos del CSV. El agente traduce el bucket a
 `filters` con los valores literales listados acá; nunca crea ni asume una columna
 `GrupoRecurso`.

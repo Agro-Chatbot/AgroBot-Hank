@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-004 — Acoplamiento directo al SDK de Anthropic sin abstracción de LLM
+# HANK-ADR-004 — Acoplamiento directo al SDK de Anthropic sin abstracción de LLM
 
 ## Estado
 
@@ -84,4 +84,4 @@ el caso de uso real.
 
 ## Relacionadas
 
-- Relacionada con: ADR-002 (tools predefinidas vs codegen), TECH-017
+- Relacionada con: HANK-ADR-002 (tools predefinidas vs codegen), HANK-TECH-017

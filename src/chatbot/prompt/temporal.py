@@ -1,6 +1,6 @@
 """Columnas derivadas disponibles: Anio, Estacion. Reglas de resolución de expresiones
 temporales relativas ("hoy", "este mes", "últimos N años", "salida del invierno") contra la
-última fecha con datos del dataset (TECH-148).
+última fecha con datos del dataset (HANK-TECH-148).
 """
 
 SECCION = (

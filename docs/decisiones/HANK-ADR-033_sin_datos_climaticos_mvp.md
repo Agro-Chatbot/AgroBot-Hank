@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-033 — Sin datos climáticos en el MVP: limitación declarada, sin proxy ni atribución causal
+# HANK-ADR-033 — Sin datos climáticos en el MVP: limitación declarada, sin proxy ni atribución causal
 
 ## Estado
 
@@ -28,7 +28,7 @@ agente graficando sustitutos y afirmando que la sequía "queda claramente reflej
 ### Opción A — Incorporar una fuente meteorológica externa
 
 - Pros: responde las preguntas tal como se formularon.
-- Contras: cruce por fecha, licencia, calidad y tabla auxiliar; excede el MVP y arrastra TECH-037.
+- Contras: cruce por fecha, licencia, calidad y tabla auxiliar; excede el MVP y arrastra HANK-TECH-037.
 
 ### Opción B — Proxy declarado (campaña de menor crecimiento = "año seco")
 
@@ -47,17 +47,17 @@ Opción C (decisión del usuario). El MVP no tiene variables climáticas, no las
 causas climáticas. Ante una pregunta cuyo núcleo es clima, el agente responde **sin tool call**
 declarando la ausencia y ofrece la consulta expresable equivalente. Corolarios: "año seco" y "año
 frío" quedan **no determinables** con este dataset; "salida del invierno" sí se define como
-**1-ago a 30-sep** vía `date_from`/`date_to` (uso agronómico; `Estacion=Primavera` de ADR-007 es
+**1-ago a 30-sep** vía `date_from`/`date_to` (uso agronómico; `Estacion=Primavera` de HANK-ADR-007 es
 sep–nov y no sirve para esa expresión).
 
 ## Consecuencias
 
-- Positivas: sube el piso de honestidad de ~10 respuestas del golden set; cierra TECH-120 (salvo la
-  columna `Mes`) y TECH-154.
+- Positivas: sube el piso de honestidad de ~10 respuestas del golden set; cierra HANK-TECH-120 (salvo la
+  columna `Mes`) y HANK-TECH-154.
 - Deuda / costo asumido: preguntas legítimas del productor quedan sin responder; la corrida de
   verificación debería mostrar más `status no_tool` y menos `rechaza` por atribución inventada.
 - Reversible: si aparece una fuente meteorológica, un ADR nuevo supersede esta.
 
 ## Relacionadas
 
-- Supersede el alcance climático de TECH-120 y TECH-154; habilita TECH-150; relacionada con ADR-007, TECH-037.
+- Supersede el alcance climático de HANK-TECH-120 y HANK-TECH-154; habilita HANK-TECH-150; relacionada con HANK-ADR-007, HANK-TECH-037.

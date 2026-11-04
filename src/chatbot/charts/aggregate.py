@@ -20,7 +20,7 @@ def _aggregate_mean_frame(df, x, y, universe=None):
     `universe`, si se pasa, es una lista de valores de `x` que deben aparecer en el
     resultado aunque no tengan ninguna fila en `df` (el subconjunto ya filtrado): se
     agregan con `valor=NaN`, `n=0`, `n_no_nulo=0` en vez de desaparecer del summary
-    (TECH-153; caso: una categoría sin mediciones en el período filtrado).
+    (HANK-TECH-153; caso: una categoría sin mediciones en el período filtrado).
     """
     grouped = df.groupby(x)[y]
     frame = pd.DataFrame(
@@ -40,7 +40,7 @@ def _aggregate_mean_frame(df, x, y, universe=None):
 def _format_summary(frame):
     """String de summary a partir de un frame indexado por categoría con columnas
     `valor`/`n`/`n_no_nulo` (el formato que produce `_aggregate_mean_frame`). Reutilizable
-    por otros callers de agg='mean' (diseño pensado para TECH-119/TECH-122)."""
+    por otros callers de agg='mean' (diseño pensado para HANK-TECH-119/HANK-TECH-122)."""
     lineas = []
     for idx, row in frame.iterrows():
         valor = row["valor"]
@@ -70,7 +70,7 @@ def _aggregate(df, x, y, agg, universe=None):
 
 def _aggregate_group_by(df, x, y, group_by, agg):
     """Agregación con dos categóricas (`x`, `group_by`) para comparar N series en una sola
-    tool call (TECH-122 / ADR-036): `df.groupby([x, group_by])[y].agg(agg)` + `unstack()`.
+    tool call (HANK-TECH-122 / HANK-ADR-036): `df.groupby([x, group_by])[y].agg(agg)` + `unstack()`.
 
     Devuelve `(pivot, summary_frame)`:
     - `pivot`: frame indexado por `x`, con una columna por valor de `group_by` y la
@@ -79,12 +79,12 @@ def _aggregate_group_by(df, x, y, group_by, agg):
       cartesiano** de los valores de `x` y `group_by` observados en `df` (no solo las
       combinaciones que efectivamente tienen datos), con columnas `valor`, `n` (filas del
       grupo) y `n_no_nulo` (valores no nulos de `y`), siguiendo el mismo respaldo muestral
-      que `_aggregate_mean_frame` (TECH-153), pero para cualquier `agg` (no solo 'mean'):
+      que `_aggregate_mean_frame` (HANK-TECH-153), pero para cualquier `agg` (no solo 'mean'):
       con dos o más series en juego, el `n` por serie es igual de relevante para
       'sum'/'count'. Una combinación `x`/`group_by` sin ninguna fila en `df` (ej. una
       categoría de `x` presente en una serie de `group_by` pero ausente en otra) se
       completa con `valor=NaN`, `n=0`, `n_no_nulo=0` en vez de desaparecer en silencio del
-      summary (TECH-122, hallazgo P1 del reviewer): `x`/`group_by` solo tienen datos
+      summary (HANK-TECH-122, hallazgo P1 del reviewer): `x`/`group_by` solo tienen datos
       efectivos para las combinaciones que aparecen en `df`, pero el `groupby([x,
       group_by])` de pandas solo produce filas para esas combinaciones — el hueco es
       visible en `pivot` (vía `unstack`) pero no en el texto sin este backfill.
@@ -120,7 +120,7 @@ def _aggregate_group_by(df, x, y, group_by, agg):
 
 
 def _format_summary_group_by(summary_frame, x, group_by):
-    """String de summary para el caso `group_by` (TECH-122): una sección por serie
+    """String de summary para el caso `group_by` (HANK-TECH-122): una sección por serie
     (valor de `group_by`), listando cada categoría de `x` con su valor y su `n`/`n_no_nulo`,
     en el mismo formato de línea que `_format_summary`."""
     lineas = []
@@ -139,7 +139,7 @@ def _apply_top_n(grouped, top_n=None, order="desc"):
     """Recorta el resultado de `_aggregate` (Series para agg count/sum, o frame
     valor/n/n_no_nulo para agg='mean') a las `top_n` categorías de mayor (`order='desc'`,
     default) o menor (`order='asc'`) valor, aplicado después de `_aggregate` y antes de
-    graficar (TECH-119). Sin `top_n`, devuelve `grouped` sin modificar (retrocompatible).
+    graficar (HANK-TECH-119). Sin `top_n`, devuelve `grouped` sin modificar (retrocompatible).
     Un `top_n` mayor a la cantidad de categorías disponibles devuelve todas, sin error.
     """
     if top_n is None:

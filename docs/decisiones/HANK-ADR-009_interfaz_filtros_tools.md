@@ -3,7 +3,7 @@ domain: tech
 type: decision
 ---
 
-# ADR-009 — Interfaz de filtros: parámetros en las tools vs pre-filtrado en el agente
+# HANK-ADR-009 — Interfaz de filtros: parámetros en las tools vs pre-filtrado en el agente
 
 ## Estado
 
@@ -17,7 +17,7 @@ type: decision
 
 ## Contexto
 
-TECH-051 requiere que el usuario pueda acotar el DataFrame antes de graficar, por rango de
+HANK-TECH-051 requiere que el usuario pueda acotar el DataFrame antes de graficar, por rango de
 fechas y/o por valor exacto de una columna categórica (Campo, Lote, Recurso). Hoy las tools
 operan sobre el DataFrame completo.
 
@@ -80,11 +80,11 @@ Los cuatro parámetros son opcionales; si se omiten, el comportamiento es idént
 - Deuda / costo asumido: los schemas JSON de las tools se amplían; si Claude hallucina un
   valor de columna, se produce un ChartError legible que Claude puede corregir. No hay
   autocompletado de valores disponibles (el system prompt / schema_summary los informa).
-- Habilita: TECH-052 puede usar `filter_col`/`filter_val` para acotar por lote antes de
+- Habilita: HANK-TECH-052 puede usar `filter_col`/`filter_val` para acotar por lote antes de
   calcular soporte animal.
 
 ## Relacionadas
 
-- ADR-008 (columnas derivadas, complementaria — `Anio`/`Estacion` son filtrables con esta interfaz)
-- TECH-051 (origen de esta decisión)
-- TECH-052 (se beneficia de los filtros para el cálculo de soporte animal)
+- HANK-ADR-008 (columnas derivadas, complementaria — `Anio`/`Estacion` son filtrables con esta interfaz)
+- HANK-TECH-051 (origen de esta decisión)
+- HANK-TECH-052 (se beneficia de los filtros para el cálculo de soporte animal)
