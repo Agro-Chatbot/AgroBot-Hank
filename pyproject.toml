@@ -13,12 +13,15 @@ dependencies = [
     "matplotlib>=3.7",
     "streamlit>=1.30",
     "duckdb>=1.0",
+    "openpyxl>=3.1",
 ]
 
 [project.optional-dependencies]
 # Trazas del agente en MLflow (HANK-ADR-048). En macOS 13 x86_64 sumar
 # --only-binary=cryptography: cryptography 50 no trae wheel y compila con Rust.
 observabilidad = ["mlflow>=3.0"]
+# Proveedores de LLM alternativos a Anthropic: Gemini, Groq, OpenRouter, OpenAI-compatible (HANK-ADR-049).
+proveedores = ["openai>=1.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,7 +1,13 @@
 [theme]
-base = "light"
-primaryColor = "#111111"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F7F7F7"
-textColor = "#111111"
+base = "dark"
+primaryColor = "#E3A32E"
+backgroundColor = "#1A3F2E"
+secondaryBackgroundColor = "#235239"
+textColor = "#FFFFFF"
 font = "sans-serif"
+
+[server]
+# Puerto fijo: un segundo `streamlit run` falla en vez de abrir 8502, 8503...
+port = 8501
+# Sirve /app/static/fondo.* (foto de portada opcional)
+enableStaticServing = true

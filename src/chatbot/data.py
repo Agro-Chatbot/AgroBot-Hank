@@ -1,3 +1,4 @@
+import io
 import sys
 from pathlib import Path
 
@@ -38,15 +39,52 @@ def enrich_temporal(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def decode_robust(raw: bytes) -> str:
+    """Decodifica bytes de un CSV con codificación mixta: quita el BOM y decodifica cada línea
+    como UTF-8, con cp1252 y latin-1 como respaldo (hay archivos con header en cp1252 y filas
+    en UTF-8)."""
+    raw = raw.removeprefix(b"\xef\xbb\xbf")
+    lines = []
+    for line in raw.splitlines(keepends=True):
+        try:
+            lines.append(line.decode("utf-8"))
+        except UnicodeDecodeError:
+            try:
+                lines.append(line.decode("cp1252"))
+            except UnicodeDecodeError:
+                lines.append(line.decode("latin-1"))
+    return "".join(lines)
+
+
+def read_csv_robust(path: str | Path, **kwargs) -> pd.DataFrame:
+    """`pd.read_csv` tolerante a codificaciones (ver `decode_robust`)."""
+    text = decode_robust(Path(path).read_bytes())
+    return pd.read_csv(io.StringIO(text), **kwargs)
+
+
+def read_table_file(path: str | Path) -> pd.DataFrame:
+    """Lee un CSV (codificación robusta) o un Excel (.xlsx/.xlsm/.xls, vía openpyxl).
+
+    En Excel usa la hoja `datos` si existe; si no, la primera hoja con contenido.
+    """
+    path = Path(path)
+    if path.suffix.lower() in (".xlsx", ".xlsm", ".xls"):
+        sheets = pd.read_excel(path, sheet_name=None)
+        if "datos" in sheets:
+            return sheets["datos"]
+        for df in sheets.values():
+            if not df.empty:
+                return df
+        return next(iter(sheets.values()))
+    return read_csv_robust(path)
+
+
 def load_csv(path: str | Path) -> pd.DataFrame:
-    df = pd.read_csv(path)
-    return enrich_temporal(df)
+    return enrich_temporal(read_table_file(path))
 
 
 def load_precipitaciones(path: str | Path) -> pd.DataFrame:
-    # Header en latin-1 y filas en UTF-8: se lee como UTF-8 con reemplazo y se
-    # descartan año/mes/dia por posición (el nombre de "año" sale roto).
-    df = pd.read_csv(path, encoding="utf-8", encoding_errors="replace")
+    df = read_table_file(path)
     df = df.rename(columns={"CAMPO": "Campo", "milimetros": "Precipitación mm"})
     df["Fecha"] = pd.to_datetime(df["fecha"].astype(str), format="%Y%m%d")
     df = df[["Fecha", "Campo", "Precipitación mm"]]

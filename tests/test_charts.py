@@ -16,6 +16,7 @@ from chatbot.charts import (
     scatter_plot,
     tool_schemas,
 )
+from chatbot.charts.style import CREAM, _bonito
 from chatbot.data import schema_summary
 
 matplotlib.use("Agg")
@@ -124,12 +125,12 @@ def test_bar_chart_usa_paleta_propia(sample_df):
     assert primer_color in [c.lower() for c in CHART_PALETTE]
 
 
-def test_bar_chart_facecolor_blanco(sample_df):
-    """La figura y los ejes tienen fondo blanco explícito."""
+def test_bar_chart_facecolor_crema(sample_df):
+    """La figura y los ejes tienen fondo crema explícito (HANK-ADR-051)."""
     fig, _ = bar_chart(sample_df, x="categoria", y="ventas", agg="sum")
     ax = fig.axes[0]
-    assert to_hex(fig.get_facecolor()) == "#ffffff"
-    assert to_hex(ax.get_facecolor()) == "#ffffff"
+    assert to_hex(fig.get_facecolor()) == CREAM
+    assert to_hex(ax.get_facecolor()) == CREAM
 
 
 def test_pie_chart_usa_paleta_propia(sample_df):
@@ -481,3 +482,47 @@ def test_date_from_date_to_no_se_bypasea_cuando_x_es_la_columna_fecha(filterable
     assert "n=0" not in summary
     assert "sin datos" not in summary
     assert "2022" not in summary
+
+
+# --- HANK-TECH-212: estilo verde/maíz, ortografía, valores y dona ---
+
+def test_bonito_corrige_ortografia_solo_palabras_completas():
+    assert _bonito("Anio") == "Año"
+    assert _bonito("Promedio de Maiz por Estacion") == "Promedio de Maíz por Estación"
+    assert _bonito("Anios y anio") == "Años y año"
+    assert _bonito("Lote 1") == "Lote 1"
+    assert _bonito("Maizal") == "Maizal"
+
+
+def test_bar_chart_por_anio_muestra_anio_con_tilde_y_valores():
+    df = pd.DataFrame({"Anio": [2023, 2023, 2024], "ventas": [1.0, 2.0, 5.0]})
+    fig, summary = bar_chart(df, x="Anio", y="ventas", agg="sum")
+    ax = fig.axes[0]
+    assert ax.get_xlabel() == "Año"
+    assert "Año" in ax.get_title()
+    assert "Anio" in summary or "2023" in summary  # el summary no se reescribe
+    textos = [t.get_text() for t in ax.texts]
+    assert "3,00" in textos and "5,00" in textos
+
+
+def test_pie_chart_es_dona(sample_df):
+    fig, _ = pie_chart(sample_df, category="categoria", value="ventas", agg="sum")
+    ax = fig.axes[0]
+    assert all(w.r - w.width > 0 for w in ax.patches if hasattr(w, "width"))
+
+
+def test_leyenda_larga_va_debajo_del_grafico():
+    df = pd.DataFrame({
+        "x": ["a", "b"] * 5,
+        "g": [f"Serie con nombre largo {i}" for i in range(10)],
+        "v": range(10),
+    })
+    fig, _ = bar_chart(df, x="x", y="v", agg="sum", group_by="g")
+    assert fig.axes[0].get_legend() is None
+    assert len(fig.legends) == 1
+
+
+def test_linea_con_dos_categorias_muestra_ambas_marcas():
+    df = pd.DataFrame({"Anio": ["2023", "2024"], "v": [1.0, 2.0]})
+    fig, _ = line_chart(df, x="Anio", y="v", agg="sum")
+    assert [t.get_text() for t in fig.axes[0].get_xticklabels()] == ["2023", "2024"]

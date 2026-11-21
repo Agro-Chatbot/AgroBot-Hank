@@ -1,7 +1,7 @@
 from .errors import ChartError
 from .filters import _FILTER_PROPERTIES, _apply_filters, _require_column
 from .aggregate import _require_numeric
-from .style import CHART_PALETTE, _new_figure
+from .style import BAR_COLOR, _ajustar, _new_figure, _pulir_barras
 
 
 _GRUPOS_VALIDOS = ("Lote", "Campo", "Recurso")
@@ -63,11 +63,12 @@ def soporte_animal(df, filter_col=None, filter_val=None,
         grouped["ha_requeridas"] = n_ev * racion_kg_dia / grouped["tasa_media"]
 
     fig, ax = _new_figure((8, 5))
-    grouped["ev_soportados"].plot.bar(ax=ax, color=CHART_PALETTE)
+    grouped["ev_soportados"].plot.bar(ax=ax, color=BAR_COLOR, width=0.62)
     ax.set_xlabel(group_by)
     ax.set_ylabel("EV soportados")
     ax.set_title(f"Capacidad de carga (EV soportados) por {group_by}")
-    fig.tight_layout()
+    _pulir_barras(ax)
+    _ajustar(fig)
 
     ev_total = grouped["ev_soportados"].sum()
     sup_total = grouped["superficie"].sum()

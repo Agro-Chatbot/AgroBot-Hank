@@ -1,3 +1,5 @@
+import os
+
 import anthropic
 
 from . import config
@@ -9,13 +11,36 @@ if config.MLFLOW_TRACKING_URI:
     mlflow.set_experiment(config.MLFLOW_EXPERIMENT)
     mlflow.anthropic.autolog()
 
-_client: anthropic.Anthropic | None = None
+# MLflow autolog solo traza el cliente de Anthropic (HANK-ADR-049): otros proveedores no quedan trazados.
+_client = None
 
 
-def get_client() -> anthropic.Anthropic:
+def get_client():
+    """Cliente del proveedor configurado (`config.LLM_PROVIDER`), con la interfaz
+    `client.messages.create` de Anthropic (el adaptador de OpenAI la imita)."""
     global _client
-    if _client is None:
-        if not config.ANTHROPIC_API_KEY:
-            raise RuntimeError("Falta ANTHROPIC_API_KEY en el .env.")
-        _client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
+    if _client is not None:
+        return _client
+
+    provider = config.PROVIDERS.get(config.LLM_PROVIDER)
+    if provider is None:
+        raise RuntimeError(
+            f"LLM_PROVIDER desconocido: '{config.LLM_PROVIDER}'. "
+            f"Opciones: {', '.join(config.PROVIDERS)}."
+        )
+    key_env = provider["key_env"]
+    api_key = config.ANTHROPIC_API_KEY if key_env == "ANTHROPIC_API_KEY" else os.getenv(key_env, "")
+    if not api_key and config.LLM_PROVIDER != "openai_compat":
+        raise RuntimeError(f"Falta {key_env} en el .env.")
+    if not config.LLM_MODEL:
+        raise RuntimeError("Falta LLM_MODEL en el .env para este proveedor.")
+
+    if config.LLM_PROVIDER == "anthropic":
+        _client = anthropic.Anthropic(api_key=api_key)
+    else:
+        if not provider["base_url"]:
+            raise RuntimeError("Falta LLM_BASE_URL en el .env para LLM_PROVIDER=openai_compat.")
+        from .llm_openai import OpenAICompatClient
+
+        _client = OpenAICompatClient(api_key=api_key or "none", base_url=provider["base_url"])
     return _client

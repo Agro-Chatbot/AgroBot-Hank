@@ -1,4 +1,5 @@
 import pandas as pd
+from matplotlib.colors import to_rgba
 
 from .aggregate import (
     AGGS,
@@ -17,7 +18,26 @@ from .filters import (
     _normalize_filter_entries,
     _require_column,
 )
-from .style import CHART_PALETTE, TITLE_FONTSIZE, TITLE_FONTWEIGHT, _new_figure, _titulo
+from .style import (
+    BAR_COLOR,
+    CHART_PALETTE,
+    CREAM,
+    HIGHLIGHT_COLOR,
+    INK,
+    MUTED,
+    TITLE_FONTSIZE,
+    TITLE_FONTWEIGHT,
+    _new_figure,
+    _pulir,
+    _pulir_barras,
+    _pulir_lineas,
+    _titulo,
+    _ajustar,
+    _bonito,
+    _marcas_de_indice,
+    _ylabel,
+    colores_para,
+)
 
 
 def _universo_categorias(df, col, filter_col, filter_val, filters):
@@ -81,8 +101,11 @@ def _add_reference_line(ax, valores, reference_line):
     if valores_validos.empty:
         raise ChartError("No hay valores numéricos para calcular reference_line='mean'.")
     promedio = valores_validos.mean()
-    ax.axhline(promedio, color=CHART_PALETTE[1], linestyle="--", linewidth=1.5, label=f"Promedio: {promedio:.4g}")
-    ax.legend()
+    linea = ax.axhline(promedio, color=HIGHLIGHT_COLOR, linestyle="--", linewidth=2, label=f"Promedio: {promedio:.4g}")
+    ax.legend(
+        handles=[linea], frameon=False, labelcolor=MUTED,
+        loc="upper left", bbox_to_anchor=(1.02, 1.0),
+    )
     por_encima = valores_validos[valores_validos > promedio].index.tolist()
     por_debajo = valores_validos[valores_validos < promedio].index.tolist()
     return (
@@ -122,12 +145,13 @@ def bar_chart(df, x, y=None, agg="sum", filter_col=None, filter_val=None, date_f
         pivot, summary_frame = _aggregate_group_by(df, x, y, group_by, agg)
         summary = _format_summary_group_by(summary_frame, x, group_by)
         fig, ax = _new_figure((8, 5))
-        pivot.plot.bar(ax=ax, color=CHART_PALETTE)
+        pivot.plot.bar(ax=ax, color=colores_para(pivot.shape[1]), width=0.75)
         ax.set_xlabel(x)
-        ax.set_ylabel(f"{agg}({y})" if agg != "count" else "cantidad")
+        ax.set_ylabel(_ylabel(agg, y))
         ax.set_title(_titulo(agg, y, x), fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT)
         ax.legend(title=group_by)
-        fig.tight_layout()
+        _pulir_barras(ax)
+        _ajustar(fig)
         return fig, summary
 
     universo = _universo_categorias(df, x, filter_col, filter_val, filters) if agg == "mean" else None
@@ -137,12 +161,13 @@ def bar_chart(df, x, y=None, agg="sum", filter_col=None, filter_val=None, date_f
     grouped = _apply_top_n(grouped, top_n, order)
     valores, summary = _grouped_values_and_summary(grouped)
     fig, ax = _new_figure((8, 5))
-    valores.plot.bar(ax=ax, color=CHART_PALETTE)
+    valores.plot.bar(ax=ax, color=BAR_COLOR, width=0.62)
     ax.set_xlabel(x)
-    ax.set_ylabel(f"{agg}({y})" if agg != "count" else "cantidad")
+    ax.set_ylabel(_ylabel(agg, y))
     ax.set_title(_titulo(agg, y, x), fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT)
+    _pulir_barras(ax)
     summary += _add_reference_line(ax, valores, reference_line)
-    fig.tight_layout()
+    _ajustar(fig)
     return fig, summary
 
 
@@ -156,12 +181,14 @@ def line_chart(df, x, y=None, agg="sum", filter_col=None, filter_val=None, date_
         pivot = pivot.sort_index()
         summary = _format_summary_group_by(summary_frame, x, group_by)
         fig, ax = _new_figure((8, 5))
-        pivot.plot.line(ax=ax, marker="o", color=CHART_PALETTE)
+        pivot.plot.line(ax=ax, marker="o", color=colores_para(pivot.shape[1]))
         ax.set_xlabel(x)
-        ax.set_ylabel(f"{agg}({y})" if agg != "count" else "cantidad")
+        ax.set_ylabel(_ylabel(agg, y))
         ax.set_title(_titulo(agg, y, x), fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT)
         ax.legend(title=group_by)
-        fig.tight_layout()
+        _marcas_de_indice(ax, pivot.index)
+        _pulir_lineas(ax)
+        _ajustar(fig)
         return fig, summary
 
     universo = _universo_categorias(df, x, filter_col, filter_val, filters) if agg == "mean" else None
@@ -171,11 +198,14 @@ def line_chart(df, x, y=None, agg="sum", filter_col=None, filter_val=None, date_
     grouped = _apply_top_n(grouped, top_n, order).sort_index()
     valores, summary = _grouped_values_and_summary(grouped)
     fig, ax = _new_figure((8, 5))
-    valores.plot.line(ax=ax, marker="o", color=CHART_PALETTE[0])
+    valores.plot.line(ax=ax, marker="o", color=BAR_COLOR)
+    ax.fill_between(range(len(valores)), valores.to_numpy(dtype=float), alpha=0.10, color=BAR_COLOR)
     ax.set_xlabel(x)
-    ax.set_ylabel(f"{agg}({y})" if agg != "count" else "cantidad")
+    ax.set_ylabel(_ylabel(agg, y))
     ax.set_title(_titulo(agg, y, x), fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT)
-    fig.tight_layout()
+    _marcas_de_indice(ax, valores.index)
+    _pulir_lineas(ax)
+    _ajustar(fig)
     return fig, summary
 
 
@@ -184,11 +214,12 @@ def scatter_plot(df, x, y, filter_col=None, filter_val=None, date_from=None, dat
     _require_numeric(df, x)
     _require_numeric(df, y)
     fig, ax = _new_figure((8, 5))
-    ax.scatter(df[x], df[y], alpha=0.6)
+    ax.scatter(df[x], df[y], alpha=0.7, color=BAR_COLOR, edgecolors="white", linewidths=0.8, s=42)
     ax.set_xlabel(x)
     ax.set_ylabel(y)
     ax.set_title(f"{y} vs {x}", fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT)
-    fig.tight_layout()
+    _pulir(ax)
+    _ajustar(fig)
     corr = df[[x, y]].corr().iloc[0, 1]
     corr_str = f"{corr:.3f}" if pd.notna(corr) else "N/A (varianza cero)"
     return fig, f"n={len(df)}, correlación({x}, {y})={corr_str}"
@@ -198,11 +229,12 @@ def histogram(df, column, bins=20, filter_col=None, filter_val=None, date_from=N
     df = _apply_filters(df, filter_col, filter_val, date_from, date_to, filters)
     _require_numeric(df, column)
     fig, ax = _new_figure((8, 5))
-    ax.hist(df[column].dropna(), bins=int(bins))
+    ax.hist(df[column].dropna(), bins=int(bins), color=BAR_COLOR, edgecolor="white", linewidth=1)
     ax.set_xlabel(column)
     ax.set_ylabel("frecuencia")
     ax.set_title(f"Distribución de {column}", fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT)
-    fig.tight_layout()
+    _pulir(ax)
+    _ajustar(fig)
     return fig, df[column].describe().to_string()
 
 
@@ -225,12 +257,41 @@ def pie_chart(df, category, value=None, agg="sum", filter_col=None, filter_val=N
             "La agregación actual produce valores negativos."
         )
     fig, ax = _new_figure((7, 7))
-    valores_grafico.plot.pie(ax=ax, autopct="%1.1f%%", colors=CHART_PALETTE)
+    total = valores_grafico.sum()
+    # Los nombres van en una leyenda al costado (no sobre el gráfico), así no se pisan
+    # aunque haya porciones chicas; el porcentaje se dibuja dentro de las porciones grandes.
+    porciones, _, porcentajes = ax.pie(
+        valores_grafico,
+        colors=colores_para(len(valores_grafico)),
+        autopct=lambda p: f"{p:.1f}%".replace(".", ",") if p >= 6 else "",
+        startangle=90,
+        counterclock=False,
+        pctdistance=0.78,
+        wedgeprops={"width": 0.45, "edgecolor": CREAM, "linewidth": 2},
+        textprops={"color": MUTED, "fontsize": 10},
+    )
+    etiquetas = [
+        f"{_bonito(nombre)}  ({100 * v / total:.1f}%)".replace(".", ",")
+        if total > 0
+        else _bonito(nombre)
+        for nombre, v in valores_grafico.items()
+    ]
+    ax.legend(
+        etiquetas, loc="center left", bbox_to_anchor=(1.0, 0.5), frameon=False,
+        labelcolor=MUTED, fontsize=10,
+    )
+    # Porcentajes en blanco sobre colores oscuros y en verde oscuro sobre los tonos claros.
+    for porcion, texto in zip(porciones, porcentajes):
+        r, g, b, _ = to_rgba(porcion.get_facecolor())
+        claro = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55
+        texto.set_color(INK if claro else "white")
+        texto.set_fontweight("bold")
     ax.set_ylabel("")
     ax.set_title(
-        _titulo(agg, value, category), fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT
+        _titulo(agg, value, category), fontsize=TITLE_FONTSIZE, fontweight=TITLE_FONTWEIGHT,
+        color=INK, pad=16,
     )
-    fig.tight_layout()
+    _ajustar(fig)
     return fig, summary
 
 

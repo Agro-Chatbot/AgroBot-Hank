@@ -294,6 +294,21 @@ def test_sql_true_incluye_seccion_con_tablas_y_reglas():
     assert "nunca la sumes" in texto
 
 
+_REGLAS_SQL = ("ILIKE", "hasta 3 nombres parecidos", "tal cual figuran", "filtrá siempre por `Campo`")
+
+
+def test_sql_true_incluye_reglas_de_verificacion_y_listado():
+    texto = prompt.system_prompt("MI_ESQUEMA", sql=True)
+    for frag in _REGLAS_SQL:
+        assert frag in texto
+
+
+def test_sql_false_no_incluye_reglas_de_verificacion_y_listado():
+    texto = prompt.system_prompt("MI_ESQUEMA", sql=False)
+    for frag in _REGLAS_SQL:
+        assert frag not in texto
+
+
 def test_sql_por_defecto_no_incluye_la_seccion():
     texto = prompt.system_prompt("MI_ESQUEMA")
 
