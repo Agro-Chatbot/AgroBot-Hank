@@ -1,5 +1,7 @@
 """Orquestación: consulta NL -> Claude elige tool -> gráfico -> explicación."""
 
+import json
+
 import matplotlib.pyplot as plt
 
 from . import config, prompt
@@ -8,19 +10,42 @@ from .llm import get_client
 
 MAX_TOKENS = 1024
 MAX_RETRIES = 1  # reintentos si Claude pasa params inválidos
+MAX_HISTORY_TURNS = 5  # turnos previos que se mandan como contexto
 
 
 def _system_prompt(schema: str) -> str:
     return prompt.system_prompt(schema)
 
 
-def answer(query: str, df, schema: str):
-    """Devuelve (fig, texto). `fig` es `None` si Claude responde sin elegir una tool
-    (p.ej. pide una aclaración o indica que el dato no existe). Lanza `RuntimeError`
-    solo ante fallos reales (ni tool ni texto, o reintentos de `ChartError` agotados).
+def _history_messages(history) -> list[dict]:
+    """Convierte los últimos turnos del historial en mensajes user/assistant de texto plano."""
+    messages = []
+    for item in (history or [])[-MAX_HISTORY_TURNS:]:
+        query, text = item.get("query"), item.get("text")
+        if not query or not text:
+            continue
+        call = item.get("tool_call")
+        if call:
+            params = ", ".join(
+                f"{k}={v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)}"
+                for k, v in call["input"].items()
+            )
+            text += f"\n\n[Gráfico generado: {call['name']} · {params}]"
+        messages.append({"role": "user", "content": query})
+        messages.append({"role": "assistant", "content": text})
+    return messages
+
+
+def answer(query: str, df, schema: str, history=None):
+    """Devuelve (fig, texto, tool_call). `fig` y `tool_call` son `None` si Claude responde
+    sin elegir una tool (p.ej. pide una aclaración o indica que el dato no existe).
+    `tool_call` es {"name", "input"} de la llamada exitosa. `history` son los turnos previos
+    ({"query", "text", "tool_call"}); se usan los últimos `MAX_HISTORY_TURNS`. Lanza
+    `RuntimeError` solo ante fallos reales (ni tool ni texto, o reintentos de `ChartError`
+    agotados).
     """
     client = get_client()
-    messages = [{"role": "user", "content": query}]
+    messages = _history_messages(history) + [{"role": "user", "content": query}]
     system = _system_prompt(schema)
 
     for attempt in range(MAX_RETRIES + 1):
@@ -38,7 +63,7 @@ def answer(query: str, df, schema: str):
             # Claude respondió sin elegir tool (caso distinto de params inválidos).
             text = "".join(b.text for b in resp.content if b.type == "text").strip()
             if text:
-                return None, text
+                return None, text, None
             raise RuntimeError(
                 "Claude no eligió ninguna tool y tampoco devolvió texto."
             )
@@ -68,7 +93,7 @@ def answer(query: str, df, schema: str):
         except Exception:
             plt.close(fig)
             raise
-        return fig, explanation
+        return fig, explanation, {"name": tool_use.name, "input": dict(tool_use.input)}
 
     raise RuntimeError("No se pudo generar un gráfico válido tras varios intentos.")
 

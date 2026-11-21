@@ -28,6 +28,7 @@ def test_orden_de_secciones_no_vacias_coincide_con_secciones():
         "soporte": "## Tool soporte_animal",
         "ganaderia": None,
         "clima": "Lluvia y variables climáticas",
+        "conversacion": "## Preguntas de seguimiento",
         "limites": None,
     }
 
@@ -167,6 +168,13 @@ def test_seccion_limites_cubre_reglas():
     assert "las dimensiones de la pregunta que NO se pudieron cubrir" in texto
     # Regla 7: no afirmar ni negar existencia de valores sin evidencia.
     assert "No afirmes ni niegues la existencia de valores del dataset sin evidencia" in texto
+
+
+def test_conversacion_incluye_seccion_de_seguimientos():
+    texto = prompt.system_prompt("MI_ESQUEMA")
+
+    assert "Preguntas de seguimiento" in texto
+    assert "[Gráfico generado:" in texto
 
 
 def test_clima_nombra_los_dos_datasets_y_la_lluvia_disponible():

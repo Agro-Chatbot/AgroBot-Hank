@@ -9,6 +9,7 @@ separadas por una línea en blanco.
 from . import (
     base,
     clima,
+    conversacion,
     filtros,
     ganaderia,
     graficos,
@@ -29,6 +30,7 @@ SECCIONES = (
     "soporte",
     "ganaderia",
     "clima",
+    "conversacion",
     "limites",
 )
 
@@ -44,6 +46,7 @@ def system_prompt(schema: str) -> str:
         soporte.SECCION,
         ganaderia.SECCION,
         clima.SECCION,
+        conversacion.SECCION,
         limites.SECCION,
     ]
     return "\n\n".join(parte for parte in partes if parte)

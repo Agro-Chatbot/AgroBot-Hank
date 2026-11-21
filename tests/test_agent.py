@@ -82,7 +82,7 @@ def test_answer_happy_path(monkeypatch, minimal_df, schema):
 
     monkeypatch.setattr("chatbot.agent.run_tool", fake_run_tool)
 
-    fig, text = answer("mostrar ventas por categoria", minimal_df, schema)
+    fig, text, _ = answer("mostrar ventas por categoria", minimal_df, schema)
 
     assert isinstance(fig, Figure)
     assert text == "Análisis correcto."
@@ -121,7 +121,7 @@ def test_answer_chart_error_then_retry_success(monkeypatch, minimal_df, schema):
 
     monkeypatch.setattr("chatbot.agent.run_tool", fake_run_tool)
 
-    fig, text = answer("mostrar ventas por categoria", minimal_df, schema)
+    fig, text, _ = answer("mostrar ventas por categoria", minimal_df, schema)
 
     assert isinstance(fig, Figure)
     assert text == "Reintento exitoso."
@@ -176,7 +176,7 @@ def test_answer_no_tool_use_devuelve_texto_sin_figura(monkeypatch, minimal_df, s
     # run_tool no debería llamarse; si se llama que falle con error claro
     monkeypatch.setattr("chatbot.agent.run_tool", lambda *a, **k: (_ for _ in ()).throw(AssertionError("run_tool no debe llamarse")))
 
-    fig, text = answer("mostrar ventas por categoria", minimal_df, schema)
+    fig, text, _ = answer("mostrar ventas por categoria", minimal_df, schema)
 
     assert fig is None
     assert text == "¿Podrías aclarar a qué lote te referís?"
@@ -228,7 +228,7 @@ def test_answer_usa_tool_choice_auto_disable_parallel(monkeypatch, minimal_df, s
 
     monkeypatch.setattr("chatbot.agent.run_tool", fake_run_tool)
 
-    fig, text = answer("mostrar ventas por categoria", minimal_df, schema)
+    fig, text, _ = answer("mostrar ventas por categoria", minimal_df, schema)
     plt.close(fig)
 
     first_call_kwargs = mock_client.messages.create.call_args_list[0].kwargs

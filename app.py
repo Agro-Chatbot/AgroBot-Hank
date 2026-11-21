@@ -69,7 +69,7 @@ if query:
         with st.chat_message("assistant"):
             with st.spinner("Analizando..."):
                 try:
-                    fig, text = answer(query, df, schema)
+                    fig, text, tool_call = answer(query, df, schema, history=st.session_state.history)
                 except ChartError:
                     traceback.print_exc(file=sys.stderr)
                     st.error("No se pudo generar el gráfico con los parámetros solicitados. Intentá reformular la pregunta.")
@@ -82,7 +82,7 @@ if query:
                 else:
                     if fig is None:
                         st.write(text)
-                        st.session_state.history.append({"query": query, "img_bytes": None, "text": text})
+                        st.session_state.history.append({"query": query, "img_bytes": None, "text": text, "tool_call": tool_call})
                     else:
                         try:
                             config.OUTPUT_DIR.mkdir(exist_ok=True)
@@ -92,7 +92,7 @@ if query:
                             img_bytes = buf.getvalue()
                             st.image(img_bytes, use_container_width=True)
                             st.write(text)
-                            st.session_state.history.append({"query": query, "img_bytes": img_bytes, "text": text})
+                            st.session_state.history.append({"query": query, "img_bytes": img_bytes, "text": text, "tool_call": tool_call})
                         except Exception:
                             traceback.print_exc(file=sys.stderr)
                             st.error("Ocurrió un error inesperado. Intentá de nuevo.")
