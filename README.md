@@ -16,9 +16,11 @@ Casos de uso principales:
 
 Consulta en lenguaje natural → Claude (Anthropic) elige una **tool de graficado predefinida**
 con parámetros validados vía *tool use* → pandas + Matplotlib generan el gráfico → Claude
-explica los datos agregados → Streamlit muestra gráfico + texto. El modelo nunca ejecuta
-código generado por sí mismo: siempre pasa por una tool predefinida con su propio schema y
-validación (decisión de seguridad/predecibilidad del MVP).
+explica los datos agregados → Streamlit muestra gráfico + texto. Para cruces y agregados que
+las tools no cubren (por ejemplo, lluvia contra tasa por período), Claude puede consultar los
+datos con la tool `consultar_sql`: una única sentencia `SELECT` sobre un DuckDB en memoria, sin
+acceso a archivos, con hasta 20.000 filas y 15 s de timeout. Es el único código generado que se
+ejecuta; los gráficos siempre salen de las tools predefinidas (`docs/decisiones/HANK-ADR-047`).
 
 Este proyecto es el Trabajo Práctico Integrador de la materia IA Agéntica, Maestría en
 Explotación de Datos (UBA).
@@ -102,6 +104,7 @@ src/chatbot/
   config.py     carga .env (API key, modelo, ruta del CSV)
   llm.py        cliente Anthropic singleton
   data.py       carga del CSV + resumen de esquema
+  warehouse.py  DuckDB en memoria para consultar_sql (solo SELECT)
   agent.py      orquestación query -> tool_use -> explicación
   ui_theme.py   estilos de la interfaz Streamlit
   prompt/       system prompt, organizado por secciones (filtros, gráficos, soporte

@@ -9,6 +9,7 @@ from chatbot import config, ui_theme
 from chatbot.agent import answer
 from chatbot.charts import ChartError
 from chatbot.data import load_datasets
+from chatbot.warehouse import Warehouse
 
 st.set_page_config(page_title="Chatbot de datos", page_icon="🌾", layout="centered")
 st.markdown(ui_theme.THEME_CSS, unsafe_allow_html=True)
@@ -18,6 +19,11 @@ st.title("Chatbot de datos")
 @st.cache_data
 def _load():
     return load_datasets()
+
+
+@st.cache_resource
+def _warehouse(_dfs):
+    return Warehouse.from_datasets(_dfs)
 
 
 try:
@@ -69,7 +75,7 @@ if query:
         with st.chat_message("assistant"):
             with st.spinner("Analizando..."):
                 try:
-                    fig, text, tool_call = answer(query, df, schema, history=st.session_state.history)
+                    fig, text, tool_call = answer(query, df, schema, history=st.session_state.history, warehouse=_warehouse(df))
                 except ChartError:
                     traceback.print_exc(file=sys.stderr)
                     st.error("No se pudo generar el gráfico con los parámetros solicitados. Intentá reformular la pregunta.")

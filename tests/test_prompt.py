@@ -16,7 +16,7 @@ def test_system_prompt_contiene_los_bloques_esperados():
 
 
 def test_orden_de_secciones_no_vacias_coincide_con_secciones():
-    texto = prompt.system_prompt("MI_ESQUEMA")
+    texto = prompt.system_prompt("MI_ESQUEMA", sql=True)
 
     marcador_por_seccion = {
         "base": "MI_ESQUEMA",
@@ -28,6 +28,7 @@ def test_orden_de_secciones_no_vacias_coincide_con_secciones():
         "soporte": "## Tool soporte_animal",
         "ganaderia": None,
         "clima": "Lluvia y variables climáticas",
+        "sql": "## Consultas SQL",
         "conversacion": "## Preguntas de seguimiento",
         "limites": None,
     }
@@ -282,3 +283,26 @@ def test_esquema_real_incluye_todos_los_valores_de_recurso_y_campo():
         assert valor in texto, f"Valor de Recurso ausente en el prompt: {valor!r}"
     for valor in df["Campo"].astype(str).unique():
         assert valor in texto, f"Valor de Campo ausente en el prompt: {valor!r}"
+
+
+def test_sql_true_incluye_seccion_con_tablas_y_reglas():
+    texto = prompt.system_prompt("MI_ESQUEMA", sql=True)
+
+    assert "## Consultas SQL (consultar_sql)" in texto
+    assert "tasas" in texto and "precipitaciones" in texto
+    assert "Precipitación mm" in texto
+    assert "nunca la sumes" in texto
+
+
+def test_sql_por_defecto_no_incluye_la_seccion():
+    texto = prompt.system_prompt("MI_ESQUEMA")
+
+    assert "## Consultas SQL" not in texto
+    assert "consultar_sql" not in texto.replace("`consultar_sql` está disponible", "")
+
+
+def test_causalidad_y_dos_graficos_persisten_con_y_sin_sql():
+    for sql in (True, False):
+        texto = prompt.system_prompt("MI_ESQUEMA", sql=sql)
+        assert "No atribuyas causalidad" in texto
+        assert "dos gráficos" in texto

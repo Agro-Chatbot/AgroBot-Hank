@@ -19,6 +19,7 @@ from . import (
     temporal,
     valores,
 )
+from . import sql as sql_prompt
 
 SECCIONES = (
     "base",
@@ -30,12 +31,13 @@ SECCIONES = (
     "soporte",
     "ganaderia",
     "clima",
+    "sql",
     "conversacion",
     "limites",
 )
 
 
-def system_prompt(schema: str) -> str:
+def system_prompt(schema: str, sql: bool = False) -> str:
     partes = [
         base.seccion(schema),
         temporal.SECCION,
@@ -46,6 +48,7 @@ def system_prompt(schema: str) -> str:
         soporte.SECCION,
         ganaderia.SECCION,
         clima.SECCION,
+        sql_prompt.SECCION if sql else "",
         conversacion.SECCION,
         limites.SECCION,
     ]
