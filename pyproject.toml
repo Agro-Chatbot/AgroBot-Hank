@@ -15,6 +15,11 @@ dependencies = [
     "duckdb>=1.0",
 ]
 
+[project.optional-dependencies]
+# Trazas del agente en MLflow (HANK-ADR-048). En macOS 13 x86_64 sumar
+# --only-binary=cryptography: cryptography 50 no trae wheel y compila con Rust.
+observabilidad = ["mlflow>=3.0"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

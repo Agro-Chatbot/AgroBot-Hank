@@ -10,6 +10,10 @@ load_dotenv(PROJECT_ROOT / ".env")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "claude-sonnet-4-6")
 
+# Observabilidad (HANK-ADR-048): vacío = sin trazas, mlflow no se importa
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "")
+MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT", "Trace_AgroBot")
+
 _csv_path = os.getenv("CSV_PATH", "data/sample.csv")
 CSV_PATH = Path(_csv_path)
 if not CSV_PATH.is_absolute():

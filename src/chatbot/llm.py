@@ -2,6 +2,13 @@ import anthropic
 
 from . import config
 
+if config.MLFLOW_TRACKING_URI:
+    import mlflow
+
+    mlflow.set_tracking_uri(config.MLFLOW_TRACKING_URI)
+    mlflow.set_experiment(config.MLFLOW_EXPERIMENT)
+    mlflow.anthropic.autolog()
+
 _client: anthropic.Anthropic | None = None
 
 
