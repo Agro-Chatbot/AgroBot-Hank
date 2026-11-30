@@ -9,9 +9,12 @@ if config.MLFLOW_TRACKING_URI:
 
     mlflow.set_tracking_uri(config.MLFLOW_TRACKING_URI)
     mlflow.set_experiment(config.MLFLOW_EXPERIMENT)
-    mlflow.anthropic.autolog()
+    if config.LLM_PROVIDER == "anthropic":
+        mlflow.anthropic.autolog()
+    else:
+        # Gemini, Groq, OpenRouter y openai_compat van por el cliente de OpenAI (HANK-ADR-049).
+        mlflow.openai.autolog()
 
-# MLflow autolog solo traza el cliente de Anthropic (HANK-ADR-049): otros proveedores no quedan trazados.
 _client = None
 
 
