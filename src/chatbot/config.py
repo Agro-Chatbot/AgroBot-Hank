@@ -42,12 +42,13 @@ LLM_MODEL = os.getenv("LLM_MODEL") or (_provider["model"] if _provider else "")
 MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "")
 MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT", "Trace_AgroBot")
 
-_csv_path = os.getenv("CSV_PATH", "data/sample.csv")
+# `or`: una variable presente pero vacía en el .env también cae al default
+_csv_path = os.getenv("CSV_PATH") or "data/sample.csv"
 CSV_PATH = Path(_csv_path)
 if not CSV_PATH.is_absolute():
     CSV_PATH = PROJECT_ROOT / CSV_PATH
 
-_precip_csv_path = os.getenv("PRECIP_CSV_PATH", "data/Campo_precipitaciones_2018-2026.csv")
+_precip_csv_path = os.getenv("PRECIP_CSV_PATH") or "data/Campo_precipitaciones_2018-2026.csv"
 PRECIP_CSV_PATH = Path(_precip_csv_path)
 if not PRECIP_CSV_PATH.is_absolute():
     PRECIP_CSV_PATH = PROJECT_ROOT / PRECIP_CSV_PATH

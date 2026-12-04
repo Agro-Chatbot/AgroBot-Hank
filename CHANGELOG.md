@@ -14,6 +14,10 @@ tooling local de sanity (`.claude/`, `.locks/`, `SANITY.md`, `history/`, `monito
 
 ## [Sin publicar]
 
+### Changed
+- `.env.example` viene con `LLM_PROVIDER=gemini`, `CSV_PATH`/`PRECIP_CSV_PATH` vacíos y `MLFLOW_TRACKING_URI=http://localhost:5001`. `config.py`: si `CSV_PATH` o `PRECIP_CSV_PATH` están presentes pero vacíos, se usa el default (`data/sample.csv`, `data/Campo_precipitaciones_2018-2026.csv`); antes la ruta resolvía a la raíz del proyecto y la carga fallaba (`tests/test_config.py`).
+- README de la solución reescrito con la estructura del fork `danielkolod/AgroBot-Hank`: secciones Cómo empezar, Elegir el LLM (tabla de proveedores), Precipitaciones y Observabilidad con MLflow (`mlflow ui --port 5001`); estructura del código con `service.py` y `llm_openai.py`; se quitó la referencia a `docs/arquitectura_sistema.md`, que no existe en la publicación (S-242).
+
 ### Added
 - Segundo dataset opcional de precipitaciones (`PRECIP_CSV_PATH`): el chatbot puede cruzar lluvia con tasas de crecimiento; el CSV real no se publica y, si falta, el chatbot usa solo tasas. Tests `test_agent_dataset.py`, `test_data_precipitaciones.py`, `test_registry_dataset.py`.
 
