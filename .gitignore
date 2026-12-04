@@ -29,3 +29,14 @@ history/
 .claude/settings.local.json
 *.bak
 .toolkit-bak/
+
+# Tooling local del toolkit (sanity check, agentes): no se publica
+.claude/
+SANITY.md
+monitoring/
+run-sanity.sh
+scripts/
+
+# Trazas locales de MLflow (preguntas y respuestas completas)
+mlflow.db
+mlartifacts/

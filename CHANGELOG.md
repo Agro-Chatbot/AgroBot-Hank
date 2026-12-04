@@ -7,12 +7,14 @@ fecha (sin versionado semántico). Las decisiones de producto se citan por su AD
 `docs/decisiones/` (por ejemplo `ADR-021`); las referencias a tickets o ADR del coordinador
 (`01-Coordinador-Charls_firstclass`) llevan el prefijo `molde-personal:`.
 
-Versionado: este CHANGELOG se mantiene a mano. Propuesta pendiente de decisión del usuario:
-trackear `CHANGELOG.md` en git (hoy está untracked y `.gitignore` no lo excluye), pero no el
-tooling local de sanity (`.claude/`, `.locks/`, `SANITY.md`, `history/`, `monitoring/`,
-`run-sanity.sh`, `scripts/`). No se ejecutó ningún `git add` ni `git commit`.
+Versionado: este CHANGELOG se mantiene a mano y se trackea en git. El tooling local del toolkit
+(`.claude/`, `.locks/`, `SANITY.md`, `history/`, `monitoring/`, `run-sanity.sh`, `scripts/`) y las
+trazas de MLflow (`mlflow.db`, `mlartifacts/`) quedan fuera del repo vía `.gitignore`.
 
 ## [Sin publicar]
+
+### Removed
+- Tooling del toolkit fuera del repo publicado (`.claude/agents/`, `SANITY.md`, `monitoring/`, `run-sanity.sh`, `scripts/sanity_report.py`, `scripts/append_run_manifest.py`): no hace falta para correr la app y el export ya prohibía `.claude/`. Quedan en disco e ignorados, junto con `mlflow.db` y `mlartifacts/`.
 
 ### Changed
 - `.env.example` viene con `LLM_PROVIDER=gemini`, `CSV_PATH`/`PRECIP_CSV_PATH` vacíos y `MLFLOW_TRACKING_URI=http://localhost:5001`. `config.py`: si `CSV_PATH` o `PRECIP_CSV_PATH` están presentes pero vacíos, se usa el default (`data/sample.csv`, `data/Campo_precipitaciones_2018-2026.csv`); antes la ruta resolvía a la raíz del proyecto y la carga fallaba (`tests/test_config.py`).
