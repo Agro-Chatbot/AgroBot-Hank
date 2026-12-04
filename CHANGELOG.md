@@ -14,6 +14,9 @@ trazas de MLflow (`mlflow.db`, `mlartifacts/`) quedan fuera del repo vía `.giti
 ## [Sin publicar]
 
 ### Changed
+- `requirements.txt` instala el paquete con los extras `proveedores` y `observabilidad` (`-e .[proveedores,observabilidad]`), que el `.env.example` ya usa (Gemini + MLflow); el Setup del README queda en un solo `pip install -r requirements.txt` y pasa antes de Cómo empezar.
+
+### Changed
 - Datasets reales **anonimizados** (nombres de campo ficticios) incluidos en el repo: `data/tasas_crecimiento_tapalqueii.csv` y `data/Campo_precipitaciones_2018-2026.csv`; `.gitignore` ya no excluye `data/*.csv`/`*.xlsx`, `.env.example` apunta `CSV_PATH`/`PRECIP_CSV_PATH` a esos archivos con rutas relativas y la sección Datos del README los documenta.
 
 ### Removed

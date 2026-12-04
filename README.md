@@ -12,9 +12,28 @@ Casos de uso principales:
 - Impacto de sequía/clima en el crecimiento del recurso forrajero (cruce con lluvia).
 - Demanda animal y raciones (cuánto pasto necesita un conjunto de animales).
 
+## Setup
+
+Requiere Python 3.11 (se recomienda instalarlo vía [pyenv](https://github.com/pyenv/pyenv),
+no el Python del sistema ni un entorno conda).
+
+```bash
+# Instalar Python 3.11 con pyenv (si no está instalado)
+pyenv install 3.11.13
+
+# Crear el entorno virtual con el intérprete de pyenv
+~/.pyenv/versions/3.11.13/bin/python3.11 -m venv .venv
+
+# Activar e instalar dependencias (proveedores no-Anthropic + MLflow)
+source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env    # completar GEMINI_API_KEY (o la clave del proveedor elegido)
+```
+
 ## Cómo empezar
 
-Con el entorno creado (ver [Setup](#setup)) y la clave del LLM en el `.env`:
+Con el entorno creado y la clave del LLM en el `.env`:
 
 ```bash
 streamlit run app.py
@@ -37,25 +56,6 @@ configurable (ver [Elegir el LLM](#elegir-el-llm)).
 
 Este proyecto es el Trabajo Práctico Integrador de la materia IA Agéntica, Maestría en
 Explotación de Datos (UBA).
-
-## Setup
-
-Requiere Python 3.11 (se recomienda instalarlo vía [pyenv](https://github.com/pyenv/pyenv),
-no el Python del sistema ni un entorno conda).
-
-```bash
-# Instalar Python 3.11 con pyenv (si no está instalado)
-pyenv install 3.11.13
-
-# Crear el entorno virtual con el intérprete de pyenv
-~/.pyenv/versions/3.11.13/bin/python3.11 -m venv .venv
-
-# Activar e instalar dependencias (proveedores no-Anthropic + MLflow)
-source .venv/bin/activate
-pip install -r requirements.txt && pip install -e ".[proveedores,observabilidad]"
-
-cp .env.example .env    # completar GEMINI_API_KEY (o la clave del proveedor elegido)
-```
 
 ## Elegir el LLM
 

@@ -1,2 +1,2 @@
--e .
+-e .[proveedores,observabilidad]
 pytest>=7.0
