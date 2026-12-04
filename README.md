@@ -20,8 +20,8 @@ Con el entorno creado (ver [Setup](#setup)) y la clave del LLM en el `.env`:
 streamlit run app.py
 ```
 
-Se abre la app en http://localhost:8501. Sin datos propios usa `data/sample.csv` (sintético,
-ver [Datos](#datos)).
+Se abre la app en http://localhost:8501, con los datasets de `data/` que apunta el
+`.env.example` (ver [Datos](#datos)).
 
 ## Cómo funciona
 
@@ -78,37 +78,40 @@ y escribir peor el SQL que Claude.
 
 ## Datos
 
-Este repo incluye `data/sample.csv`, un dataset **sintético** (no son datos reales de
-ningún establecimiento) generado con semilla fija para reproducibilidad, con el mismo
-esquema que un dataset forrajero real:
+El repo incluye dos datasets reales de un grupo CREA, **anonimizados**: los nombres de los campos
+son ficticios. El `.env.example` ya apunta a ellos con rutas relativas a la raíz del proyecto.
+
+| Variable | Archivo | Contenido |
+|---|---|---|
+| `CSV_PATH` | `data/tasas_crecimiento_tapalqueii.csv` | ~176.000 registros de tasa de crecimiento por lote |
+| `PRECIP_CSV_PATH` | `data/Campo_precipitaciones_2018-2026.csv` | ~20.000 registros de lluvia diaria por campo (2018–2026) |
+
+### Tasas de crecimiento
 
 ```
-Fecha, CREA, Campo, Lote, Recurso, Kg MS ha/día, Superficie ha
+Fecha, Campo, Lote, Recurso, Kg MS ha/día, Superficie ha
 ```
 
 - `Fecha`: fecha del registro (`YYYY-MM-DD`).
-- `CREA`, `Campo`, `Lote`: identificadores jerárquicos del establecimiento.
+- `Campo`, `Lote`: identificadores del establecimiento (nombres de campo ficticios).
 - `Recurso`: tipo de recurso forrajero (campo natural, pasturas implantadas, verdeos,
   promociones de raigrás — ver `src/chatbot/prompt/` para el vocabulario completo).
 - `Kg MS ha/día`: tasa de crecimiento de materia seca.
 - `Superficie ha`: superficie del lote en hectáreas.
 
-`CSV_PATH` en el `.env` apunta al CSV de tasas; vacío usa `data/sample.csv`. Para usar tus
-propios datos, apuntalo a un CSV o XLSX con columnas equivalentes. La codificación (UTF-8,
-cp1252, latin-1) se detecta sola.
-
 ### Precipitaciones (opcional)
 
-`PRECIP_CSV_PATH` apunta a un segundo archivo con la lluvia por campo (columnas `fecha` como
-`YYYYMMDD`, `CAMPO` y `milimetros`); vacío usa `data/Campo_precipitaciones_2018-2026.csv`. Se
-carga como la tabla `precipitaciones` y se cruza con `tasas` por `Campo` y período. Si el archivo
-no existe, la app avisa y usa solo tasas. Los datos reales no se publican en este repo.
+Lluvia diaria por campo (columnas `CAMPO`, `lat`, `lon`, `fecha` como `YYYYMMDD` y `milimetros`).
+Se carga como la tabla `precipitaciones` y se cruza con `tasas` por `Campo` y período. Si el
+archivo no existe, la app avisa y usa solo tasas.
 
-`data/sample.csv` se generó con un script del toolkit de desarrollo interno
-(`make_agrobot_sample.py`, semilla fija = 42, determinista: misma semilla → mismo archivo byte
-a byte), que no forma parte de esta publicación. Si querés tu propio dataset sintético con el
-mismo esquema, escribí un generador propio que produzca columnas `Fecha, CREA, Campo, Lote,
-Recurso, Kg MS ha/día, Superficie ha` con los valores de `Recurso` documentados arriba.
+### Datos propios y dataset sintético
+
+Para usar otros datos, apuntá `CSV_PATH` / `PRECIP_CSV_PATH` en el `.env` a archivos CSV o XLSX
+con columnas equivalentes; la codificación (UTF-8, cp1252, latin-1) se detecta sola. Si
+`CSV_PATH` queda vacío se usa `data/sample.csv`, un dataset **sintético** con el mismo esquema
+(más una columna `CREA`), generado con un script del toolkit de desarrollo interno
+(`make_agrobot_sample.py`, semilla fija = 42, determinista) que no forma parte de esta publicación.
 
 ## Uso
 

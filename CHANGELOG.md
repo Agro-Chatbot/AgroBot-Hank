@@ -13,6 +13,9 @@ trazas de MLflow (`mlflow.db`, `mlartifacts/`) quedan fuera del repo vía `.giti
 
 ## [Sin publicar]
 
+### Changed
+- Datasets reales **anonimizados** (nombres de campo ficticios) incluidos en el repo: `data/tasas_crecimiento_tapalqueii.csv` y `data/Campo_precipitaciones_2018-2026.csv`; `.gitignore` ya no excluye `data/*.csv`/`*.xlsx`, `.env.example` apunta `CSV_PATH`/`PRECIP_CSV_PATH` a esos archivos con rutas relativas y la sección Datos del README los documenta.
+
 ### Removed
 - Tooling del toolkit fuera del repo publicado (`.claude/agents/`, `SANITY.md`, `monitoring/`, `run-sanity.sh`, `scripts/sanity_report.py`, `scripts/append_run_manifest.py`): no hace falta para correr la app y el export ya prohibía `.claude/`. Quedan en disco e ignorados, junto con `mlflow.db` y `mlartifacts/`.
 
